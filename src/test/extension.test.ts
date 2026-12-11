@@ -3,8 +3,8 @@ import * as vscode from "vscode";
 
 suite("WOLips extension", () => {
   test("activates cleanly", async () => {
-    const extension = vscode.extensions.getExtension("marc-b.webobjects-tools");
-    assert.ok(extension, "extension marc-b.webobjects-tools should be installed in the test host");
+    const extension = vscode.extensions.getExtension("marc-bq.webobjects-tools");
+    assert.ok(extension, "extension marc-bq.webobjects-tools should be installed in the test host");
     await extension.activate();
     assert.strictEqual(extension.isActive, true);
   });

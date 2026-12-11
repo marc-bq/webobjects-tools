@@ -180,7 +180,7 @@ suite("EOModel", () => {
   });
 
   test("the EOModel editor opens index.eomodeld", async () => {
-    const extension = vscode.extensions.getExtension("marc-b.webobjects-tools");
+    const extension = vscode.extensions.getExtension("marc-bq.webobjects-tools");
     await extension?.activate();
     const dir = copyModel("Shop.eomodeld");
     await vscode.commands.executeCommand("vscode.openWith", vscode.Uri.file(path.join(dir, "index.eomodeld")), "wolips.eomodelEditor");

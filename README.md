@@ -10,8 +10,8 @@ The daily workflow this MVP covers is the same one WOLips provides in Eclipse: h
 | --- | --- |
 | Package name | `webobjects-tools` |
 | Display name | WebObjects Tools |
-| Publisher | `marc-b` |
-| Extension id | `marc-b.webobjects-tools` |
+| Publisher | `marc-bq` |
+| Extension id | `marc-bq.webobjects-tools` |
 | Version | `0.1.0` |
 | Origin remote | `https://origin.cursor.com/git/marc-b/wolips-vscode.git` (private) |
 | Public repository | `https://github.com/marc-bq/webobjects-tools` |
@@ -325,7 +325,7 @@ Scripts:
 - `npm run package` — write `webobjects-tools-0.1.0.vsix`, with `STORE.md` as its store page
 - `npm run screenshots` — retake the store page screenshots in `images/`
 
-`npm test` runs the extension tests, including activation of `marc-b.webobjects-tools`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 98 tests pass.
+`npm test` runs the extension tests, including activation of `marc-bq.webobjects-tools`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 98 tests pass.
 
 Downloaded VS Code 1.150 and later name their binary `Code` instead of `Electron`, and `@vscode/test-cli` 0.0.10 cannot start them. That is why the tests use Cursor.
 
@@ -347,12 +347,12 @@ Publishing to the Marketplace or Open VSX needs public image URLs: once the repo
 
 ### Publish
 
-The extension is published as `marc-b.webobjects-tools` to the Visual Studio Marketplace (VS Code) and to Open VSX (Cursor, VSCodium, and other editors). The store page is `STORE.md`; its images are served from the public GitHub repository, so push `main` there before publishing.
+The extension is published as `marc-bq.webobjects-tools` to the Visual Studio Marketplace (VS Code) and to Open VSX (Cursor, VSCodium, and other editors). The store page is `STORE.md`; its images are served from the public GitHub repository, so push `main` there before publishing.
 
 1. Raise `version` in `package.json` and add a `CHANGELOG.md` entry.
 2. `npm test`, then `npm run package`.
-3. Visual Studio Marketplace: `npx vsce login marc-b` once with an Azure DevOps token (scope Marketplace › Manage), then `npm run publish:vscode`.
-4. Open VSX: `npx ovsx create-namespace marc-b -p <token>` once, then `npm run publish:openvsx -- -p <token>`.
+3. Visual Studio Marketplace: `npx vsce login marc-bq` once with an Azure DevOps token (scope Marketplace › Manage), then `npm run publish:vscode`.
+4. Open VSX: `npx ovsx create-namespace marc-bq -p <token>` once, then `npm run publish:openvsx -- -p <token>`.
 
 The display name is WebObjects Tools, not WOLips, so the store does not suggest an official WOLips extension. Settings and command ids keep the `wolips.` prefix.
 

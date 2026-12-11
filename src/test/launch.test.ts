@@ -77,7 +77,7 @@ suite("WebObjects launch", () => {
   });
 
   test("contributes the webobjects debug type", () => {
-    const extension = vscode.extensions.getExtension("marc-b.webobjects-tools");
+    const extension = vscode.extensions.getExtension("marc-bq.webobjects-tools");
     const debuggers = extension?.packageJSON.contributes.debuggers as Array<{ type: string }>;
     assert.ok(debuggers.some((item) => item.type === "webobjects"));
   });

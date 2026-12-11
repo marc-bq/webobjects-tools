@@ -34,7 +34,7 @@ suite("Build and deploy tasks", () => {
   });
 
   test("provides webobjects tasks", async () => {
-    const extension = vscode.extensions.getExtension("marc-b.webobjects-tools");
+    const extension = vscode.extensions.getExtension("marc-bq.webobjects-tools");
     await extension?.activate();
     const tasks = await vscode.tasks.fetchTasks({ type: "webobjects" });
     const names = tasks.map((task) => task.name);

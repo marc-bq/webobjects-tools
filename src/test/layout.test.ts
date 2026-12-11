@@ -132,7 +132,7 @@ suite("Component layout", () => {
   });
 
   test("opens the default component layout in editor groups", async () => {
-    const extension = vscode.extensions.getExtension("marc-b.webobjects-tools");
+    const extension = vscode.extensions.getExtension("marc-bq.webobjects-tools");
     await extension?.activate();
     const html = path.join(root, "app", "Components", "Main.wo", "Main.html");
     await vscode.commands.executeCommand("wolips.openComponent", vscode.Uri.file(html));
@@ -156,7 +156,7 @@ suite("Component layout", () => {
   });
 
   test("opens an inline component that has no WOD", async () => {
-    const extension = vscode.extensions.getExtension("marc-b.webobjects-tools");
+    const extension = vscode.extensions.getExtension("marc-bq.webobjects-tools");
     await extension?.activate();
     const html = path.join(root, "app", "Components", "InlineOnly.wo", "InlineOnly.html");
     assert.ok(fs.existsSync(html));
@@ -167,7 +167,7 @@ suite("Component layout", () => {
   });
 
   test("from the Command Palette, picks a component by name", async () => {
-    const extension = vscode.extensions.getExtension("marc-b.webobjects-tools");
+    const extension = vscode.extensions.getExtension("marc-bq.webobjects-tools");
     await extension?.activate();
     const html = path.join(root, "app", "Components", "Main.wo", "Main.html");
     await vscode.window.showTextDocument(vscode.Uri.file(html));
@@ -194,7 +194,7 @@ suite("Component layout", () => {
   });
 
   test("from the Command Palette, picks an EOModel by name", async () => {
-    const extension = vscode.extensions.getExtension("marc-b.webobjects-tools");
+    const extension = vscode.extensions.getExtension("marc-bq.webobjects-tools");
     await extension?.activate();
     await vscode.commands.executeCommand("workbench.action.closeAllEditors");
     const original = vscode.window.showQuickPick;

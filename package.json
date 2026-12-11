@@ -4,7 +4,7 @@
   "description": "WebObjects and Project Wonder support: component navigation and split layout, key path completion, template checks, launch and debug, and visual EOModel and API editors.",
   "icon": "images/icon.png",
   "version": "0.1.0",
-  "publisher": "marc-b",
+  "publisher": "marc-bq",
   "license": "MIT",
   "repository": {
     "type": "git",

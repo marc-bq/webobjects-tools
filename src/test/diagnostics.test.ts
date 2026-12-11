@@ -85,7 +85,7 @@ suite("Diagnostics", () => {
   });
 
   test("problems appear in the editor for an open component file", async () => {
-    const extension = vscode.extensions.getExtension("marc-b.webobjects-tools");
+    const extension = vscode.extensions.getExtension("marc-bq.webobjects-tools");
     await extension?.activate();
     const document = await vscode.workspace.openTextDocument(wod);
     let diagnostics: vscode.Diagnostic[] = [];
