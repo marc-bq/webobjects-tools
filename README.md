@@ -32,7 +32,7 @@ MVP phases 0 through 3 are on `main`. HEAD at the time this README was written i
 | 2 | Ctrl-click / Cmd-click navigation among HTML, `.wod`, and Java, plus reverse usages | `fd21ef8` |
 | 3 | Configurable split layout of real editor groups for a component | `fa1a855` |
 
-Phase 4 is done: completion of key paths, element types, and binding keys, and diagnostics. Still to do are Maven-first launch and debug, the visual EOModel editor, and the remaining WOLips parity work.
+Phases 4 and 5 are done: completion and diagnostics, and Maven-first launch and debug. Still to do are the visual EOModel editor, and the remaining WOLips parity work.
 
 ### What already works
 
@@ -117,6 +117,29 @@ Split layout uses real text editors (`vscode.setEditorLayout` and `showTextDocum
 - **WebObjects: Reset Component Layout** restores `default`.
 - A component without a `.wod` still opens the files that exist.
 
+Launch and debug (debug type `webobjects`) runs a built `.woa` bundle through Debugger for Java (`vscjava.vscode-java-debug`), so breakpoints stay on the Java sources:
+
+- **Launch** finds the bundle in `target/` (Maven) first, then `build/` or `dist/` (Ant), up to three folders deep; with several bundles it asks which one. Set `woa` to pick one.
+- It reads `Contents/MacOS/MacOSClassPath.txt` (or the UNIX or Windows file on those platforms) for the application class, the bundle's JVM options, and the class path. `APPROOT` expands to the bundle's `Contents`, `WOROOT` and `LOCALROOT` to the settings `wolips.launch.woRoot` and `wolips.launch.localRoot`, and `HOMEROOT` to the home folder.
+- The working directory is the `.woa` directory. Arguments are `-WOPort` (`port`, default 55555), `-WOAutoOpenInBrowser` (`autoOpenInBrowser`, default true), `-WODirectConnectEnabled` when `directConnect` is set, then `args`.
+- JVM options are the bundle's `JVMOptions`, then `wolips.launch.vmArgs`, then `vmArgs`. The default `wolips.launch.vmArgs` is `--add-exports=java.base/sun.security.action=ALL-UNNAMED`, without which WebObjects 5.4 stops on Java 9 and later with an `IllegalAccessError` in `NSTimeZone`. Clear it for Java 8.
+- **Attach** connects Debugger for Java to `hostName` (default `localhost`) and `port` (default 8000) of an application started with `-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=8000`.
+- Without Debugger for Java installed, starting a session offers to install it. Without a bundle, it says to build first (for example `mvn package`).
+- The Run and Debug view also lists one dynamic launch per bundle found.
+
+```json
+{
+  "type": "webobjects",
+  "request": "launch",
+  "name": "WebObjects: Launch",
+  "port": 55555,
+  "autoOpenInBrowser": true,
+  "vmArgs": ["-Xmx1g"]
+}
+```
+
+The configuration this produces was checked by running the real `wotaskd.woa` bundle on Java 17: it starts Wonder and takes the requested port once the default `--add-exports` option is present.
+
 Sample files for a visual check are in `examples/`: `examples/Main.wo/` (`Main.html`, `Main.wod`, `Main.woo`, `Main.api`) and `examples/Inline.html`.
 
 ## Decisions
@@ -161,6 +184,11 @@ Navigation modules:
 - `elementLookup.ts` — finds the definition of an element type and lists element names
 - `diagnostics.ts` — problems in HTML and `.wod` files; `diagnosticsProvider.ts` publishes them
 
+Launch modules:
+
+- `src/launch/woa.ts` — finds `.woa` bundles, reads their class path files, and builds Debugger for Java configurations
+- `src/launch/register.ts` — the `webobjects` debug configuration provider
+
 Layout modules:
 
 - `files.ts` — locate the HTML, `.wod`, Java, `.woo`, and `.api` files of a component
@@ -199,7 +227,7 @@ Scripts:
 - `npm test` — compile, then run the VS Code extension tests (`pretest` compiles first)
 - `npm run package` — write `wolips-vscode-0.0.1.vsix`
 
-`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 56 tests pass.
+`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 63 tests pass.
 
 Downloaded VS Code 1.150 and later name their binary `Code` instead of `Electron`, and `@vscode/test-cli` 0.0.10 cannot start them. That is why the tests use Cursor.
 
@@ -253,7 +281,7 @@ MIT. See [LICENSE](LICENSE).
 Do these in order.
 
 1. **Phase 4 — completion and diagnostics.** Done. The analysis lives in the extension with the component index; moving it into the language server means moving the index and parsers too.
-2. **Phase 5 — launch and debug.** Add a `webobjects` launch type that prepares the process and delegates the session to Debugger for Java. Detect Maven layout first (`target/*.woa`, classpath, working directory, `-WOPort`, and configurable JVM options such as `--add-exports`). Breakpoints stay on the Java sources. Attach to an existing JDWP port after launch works.
+2. **Phase 5 — launch and debug.** Done for Maven and Ant bundles, launch and attach.
 3. **Phase 6 — EOModel.** Read `.eomodeld` directories, including old-style and XML property lists. Provide a visual editor for entities, attributes, and relationships, and save without dropping unknown keys or changing the original format. A model diagram can follow the first editor.
 
 After that, parity work can add the visual `.api` editor, component wizards, EOGenerator, renames, builds from the extension, and deployment through scripts the project already has.

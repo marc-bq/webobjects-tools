@@ -38,7 +38,10 @@
     "onCommand:wolips.resetComponentLayout",
     "workspaceContains:**/*.wod",
     "workspaceContains:**/*.wo",
-    "workspaceContains:**/*.wo/**"
+    "workspaceContains:**/*.wo/**",
+    "onDebugResolve:webobjects",
+    "onDebugInitialConfigurations",
+    "onDebugDynamicConfigurations:webobjects"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -173,6 +176,29 @@
               "description": "Named layout presets. A preset with the same id replaces a built-in preset."
             }
           }
+        },
+        "wolips.launch.vmArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "--add-exports=java.base/sun.security.action=ALL-UNNAMED"
+          ],
+          "description": "JVM options added to every WebObjects launch after the bundle's own JVMOptions. The default lets WebObjects 5.4 start on Java 9 and later (NSTimeZone reads sun.security.action); clear it for Java 8.",
+          "scope": "resource"
+        },
+        "wolips.launch.woRoot": {
+          "type": "string",
+          "default": "",
+          "description": "Directory that WOROOT class path entries expand to. Empty uses /System on macOS and Linux and C:\\Apple on Windows.",
+          "scope": "resource"
+        },
+        "wolips.launch.localRoot": {
+          "type": "string",
+          "default": "",
+          "description": "Directory that LOCALROOT class path entries expand to. Empty uses / on macOS and Linux and C:\\Apple\\Local on Windows.",
+          "scope": "resource"
         }
       }
     },
@@ -231,6 +257,123 @@
         "key": "ctrl+alt+o",
         "mac": "cmd+alt+o",
         "when": "editorLangId == wod || editorLangId == html || editorLangId == java"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "webobjects",
+        "label": "WebObjects",
+        "languages": [
+          "java",
+          "wod",
+          "html"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "properties": {
+              "woa": {
+                "type": "string",
+                "description": "Path of the .woa bundle to run, absolute or relative to the workspace folder. Empty finds the bundle in target/, build/, or dist/."
+              },
+              "mainClass": {
+                "type": "string",
+                "description": "Application class. Empty reads ApplicationClass from the bundle's class path file."
+              },
+              "port": {
+                "type": "number",
+                "default": 55555,
+                "description": "Passed as -WOPort."
+              },
+              "autoOpenInBrowser": {
+                "type": "boolean",
+                "default": true,
+                "description": "Passed as -WOAutoOpenInBrowser."
+              },
+              "directConnect": {
+                "type": "boolean",
+                "description": "Passed as -WODirectConnectEnabled when set."
+              },
+              "vmArgs": {
+                "type": [
+                  "string",
+                  "array"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "description": "Extra JVM options, after the bundle's JVMOptions and wolips.launch.vmArgs."
+              },
+              "args": {
+                "type": [
+                  "string",
+                  "array"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "description": "Extra application arguments, after the -WO arguments."
+              },
+              "env": {
+                "type": "object",
+                "description": "Environment variables for the application."
+              }
+            }
+          },
+          "attach": {
+            "properties": {
+              "hostName": {
+                "type": "string",
+                "default": "localhost",
+                "description": "Host of the running application."
+              },
+              "port": {
+                "type": "number",
+                "default": 8000,
+                "description": "JDWP port the application listens on (-agentlib:jdwp=transport=dt_socket,server=y,address=...)."
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "webobjects",
+            "request": "launch",
+            "name": "WebObjects: Launch",
+            "port": 55555,
+            "autoOpenInBrowser": true
+          },
+          {
+            "type": "webobjects",
+            "request": "attach",
+            "name": "WebObjects: Attach",
+            "hostName": "localhost",
+            "port": 8000
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "WebObjects: Launch",
+            "description": "Run a .woa bundle built by Maven with Debugger for Java.",
+            "body": {
+              "type": "webobjects",
+              "request": "launch",
+              "name": "WebObjects: Launch",
+              "port": 55555,
+              "autoOpenInBrowser": true
+            }
+          },
+          {
+            "label": "WebObjects: Attach",
+            "description": "Attach Debugger for Java to a running application.",
+            "body": {
+              "type": "webobjects",
+              "request": "attach",
+              "name": "WebObjects: Attach",
+              "hostName": "localhost",
+              "port": 8000
+            }
+          }
+        ]
       }
     ]
   },

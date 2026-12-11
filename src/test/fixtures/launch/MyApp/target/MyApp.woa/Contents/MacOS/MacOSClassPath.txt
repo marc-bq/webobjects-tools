@@ -1,0 +1,12 @@
+# JVM              == java
+# JVMOptions       == -Xmx512m "-Dmy.flag=a b"
+# JDB              == jdb
+# JDBOptions       == 
+# ApplicationClass == com.example.myapp.Application
+
+APPROOT/Resources/Java/
+APPROOT/Resources/Java/myapp.jar
+APPROOT/Frameworks/ERExtensions.framework/Resources/Java/ERExtensions.jar
+WOROOT/Library/Frameworks/JavaWebObjects.framework/Resources/Java/javawebobjects.jar
+HOMEROOT/Library/Frameworks/Local.framework/Resources/Java/local.jar
+/opt/lib/extra.jar

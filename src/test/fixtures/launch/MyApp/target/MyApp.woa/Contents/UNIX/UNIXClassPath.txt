@@ -1,0 +1,4 @@
+# JVMOptions       ==
+# ApplicationClass == com.example.myapp.UnixApplication
+
+APPROOT/Resources/Java/myapp.jar
