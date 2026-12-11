@@ -31,6 +31,11 @@
     "onCommand:wolips.showBindingUsages",
     "onCommand:wolips.goToTemplate",
     "onCommand:wolips.goToJava",
+    "onCommand:wolips.openComponent",
+    "onCommand:wolips.openComponentWithLayout",
+    "onCommand:wolips.chooseComponentLayout",
+    "onCommand:wolips.saveComponentLayout",
+    "onCommand:wolips.resetComponentLayout",
     "workspaceContains:**/*.wod",
     "workspaceContains:**/*.wo",
     "workspaceContains:**/*.wo/**"
@@ -108,8 +113,59 @@
       {
         "command": "wolips.goToJava",
         "title": "WebObjects: Go to Component Java"
+      },
+      {
+        "command": "wolips.openComponent",
+        "title": "WebObjects: Open Component"
+      },
+      {
+        "command": "wolips.openComponentWithLayout",
+        "title": "WebObjects: Open Component With Layout"
+      },
+      {
+        "command": "wolips.chooseComponentLayout",
+        "title": "WebObjects: Choose Component Layout"
+      },
+      {
+        "command": "wolips.saveComponentLayout",
+        "title": "WebObjects: Save Component Layout as Preset"
+      },
+      {
+        "command": "wolips.resetComponentLayout",
+        "title": "WebObjects: Reset Component Layout"
       }
     ],
+    "configuration": {
+      "title": "WOLips",
+      "properties": {
+        "wolips.componentLayout": {
+          "type": "object",
+          "default": {
+            "activePreset": "default",
+            "rememberLast": true,
+            "presets": {}
+          },
+          "description": "Component split layout. activePreset selects a built-in or saved preset. rememberLast reuses the last chosen preset. presets holds user layouts: each preset has orientation (horizontal or vertical) and groups of roles html, wod, java, woo, or api. Nested groups split perpendicular to their parent.",
+          "properties": {
+            "activePreset": {
+              "type": "string",
+              "default": "default",
+              "description": "Preset used by WebObjects: Open Component. Built-in ids: default, html-java, html-wod-java-columns, java-left, stacked."
+            },
+            "rememberLast": {
+              "type": "boolean",
+              "default": true,
+              "description": "When true, Open Component reuses the last chosen preset."
+            },
+            "presets": {
+              "type": "object",
+              "default": {},
+              "description": "Named layout presets. A preset with the same id replaces a built-in preset."
+            }
+          }
+        }
+      }
+    },
     "menus": {
       "editor/context": [
         {
@@ -125,6 +181,18 @@
         {
           "command": "wolips.goToJava",
           "when": "editorLangId == wod || editorLangId == html",
+          "group": "navigation"
+        },
+        {
+          "command": "wolips.openComponent",
+          "when": "editorLangId == wod || editorLangId == html || editorLangId == java || editorLangId == woo || editorLangId == woapi",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "wolips.openComponent",
+          "when": "resourceExtname == .wod || resourceExtname == .html || resourceExtname == .htm || resourceExtname == .java || resourceFilename =~ /\\.wo$/",
           "group": "navigation"
         }
       ],
@@ -147,6 +215,12 @@
         "key": "ctrl+alt+2",
         "mac": "cmd+alt+2",
         "when": "editorLangId == wod || editorLangId == html"
+      },
+      {
+        "command": "wolips.openComponent",
+        "key": "ctrl+alt+o",
+        "mac": "cmd+alt+o",
+        "when": "editorLangId == wod || editorLangId == html || editorLangId == java"
       }
     ]
   },

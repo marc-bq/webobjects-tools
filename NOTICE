@@ -4,3 +4,4 @@ Navigation behavior follows the daily Ctrl-click workflow of WebObjects componen
 Key-path and component-resolution ideas were informed by IntelliJWOPlugin
 (MIT License, Copyright (c) 2026 Markus Stoll). No IntelliJ platform sources are included.
 WOLips was used only as a behavior reference.
+The default split places HTML above the WOD, following the component-editor arrangement used by IntelliJWOPlugin. No IntelliJ sources are included.

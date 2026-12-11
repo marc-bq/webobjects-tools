@@ -22,6 +22,19 @@ L'MVP cobreix les fases 0 a 3:
 3. **Navegació** amb Ctrl-click (Cmd-click a macOS) entre HTML, `.wod` i Java. Des d'un membre Java, **WebObjects: Show HTML and WOD Usages** mostra els usos, i el CodeLens en compta els usos. **WebObjects: Go to Component Template** obre l'HTML del component.
 4. **Disposició partida** configurable. Per defecte, HTML a dalt i `.wod` a baix a l'esquerra, i Java a la dreta.
 
+## Disposició del component / Component layout
+
+Obriu un fitxer del component (HTML, `.wod` o Java) i executeu **WebObjects: Open Component** (`Ctrl+Alt+O`, `Cmd+Alt+O` a macOS). La disposició per defecte deixa l'HTML a dalt i el `.wod` a baix a la columna esquerra, i el Java sol a la dreta, encara que la classe sigui en un altre directori. Els fitxers s'obren en grups d'editors reals.
+
+- **WebObjects: Open Component With Layout** tria un preset i el recorda.
+- **WebObjects: Choose Component Layout** canvia el preset recordat.
+- **WebObjects: Save Component Layout as Preset** desa la disposició actual a `wolips.componentLayout.presets`.
+- **WebObjects: Reset Component Layout** torna al preset `default`.
+
+Presets integrats: `default`, `html-java`, `html-wod-java-columns`, `java-left`, `stacked`. `wolips.componentLayout.activePreset` tria el preset; `rememberLast` (cert per defecte) reutilitza l'última tria. Si el component no té `.wod` (bindings inline), s'obren els fitxers que existeixen.
+
+Open a component file and run **WebObjects: Open Component**. The default layout puts HTML above `.wod` on the left and Java on the right. Presets live in `wolips.componentLayout`. The last chosen layout is remembered. A component without a `.wod` still opens the files that exist.
+
 Fora de l'MVP, i previst després: anàlisi de bindings, llançament i depuració (Maven primer) i l'editor visual d'EOModel.
 
 The MVP is phases 0–3: scaffold, highlighting, Ctrl-click navigation, and a configurable split layout. Binding analysis, Maven-first launch and debug, and the visual EOModel editor come later.
@@ -35,7 +48,19 @@ npm install
 npm run compile
 ```
 
-Per obrir l'Extension Development Host des de VS Code o Cursor: obriu aquesta carpeta, executeu `npm run compile` (o `npm run watch`) i premeu F5 amb la configuració **Run Extension**. A la finestra nova, obriu un fitxer `*.wod` o una carpeta que en contingui.
+Per obrir l'Extension Development Host des de VS Code o Cursor: obriu aquesta carpeta, executeu `npm install` i `npm run compile` (o `npm run watch`) i premeu F5 amb la configuració **Run Extension**. A la finestra nova, obriu un projecte amb components (`examples/` serveix de mostra, o un projecte WebObjects) i executeu **WebObjects: Open Component**.
+
+Per instal·lar-la a Cursor sense el Development Host:
+
+```bash
+npm install
+npm run compile
+npm run package
+```
+
+Després, a Cursor: Extensions → `...` → **Install from VSIX...** i trieu `wolips-vscode-0.0.1.vsix`. Recarregueu la finestra i obriu la carpeta del projecte.
+
+To run it in Cursor, open this folder, run `npm install` and `npm run compile`, then press F5 with **Run Extension**. In the new window, open a component and run **WebObjects: Open Component**. To install the packaged extension, run `npm run package` and use **Install from VSIX...**.
 
 Scripts:
 

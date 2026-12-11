@@ -10,6 +10,7 @@ export function run(): Promise<void> {
 
   mocha.addFile(path.resolve(__dirname, "extension.test.js"));
   mocha.addFile(path.resolve(__dirname, "grammar.test.js"));
+  mocha.addFile(path.resolve(__dirname, "layout.test.js"));
 
   return new Promise((resolve, reject) => {
     try {
