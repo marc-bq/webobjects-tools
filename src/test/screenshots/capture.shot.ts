@@ -111,7 +111,7 @@ suite("Store screenshots", function () {
     for (const [key, value] of Object.entries(settings)) {
       await config.update(key, value, vscode.ConfigurationTarget.Global);
     }
-    await vscode.extensions.getExtension("marc-b.wolips-vscode")?.activate();
+    await vscode.extensions.getExtension("marc-b.webobjects-tools")?.activate();
     await vscode.commands.executeCommand("workbench.action.closeAllEditors");
     // Side bars differ between editors (Cursor adds its own); close whichever exist.
     const commands = await vscode.commands.getCommands(true);

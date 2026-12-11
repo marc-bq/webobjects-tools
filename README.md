@@ -1,4 +1,4 @@
-# WOLips for VS Code
+# WebObjects Tools
 
 VS Code and Cursor extension that aims for WOLips-class WebObjects tooling. It supports Wonder inline bindings and classic `.wod` declarations, and it treats Maven projects as the first build layout.
 
@@ -8,12 +8,13 @@ The daily workflow this MVP covers is the same one WOLips provides in Eclipse: h
 
 | Field | Value |
 | --- | --- |
-| Package name | `wolips-vscode` |
-| Display name | WOLips for VS Code |
+| Package name | `webobjects-tools` |
+| Display name | WebObjects Tools |
 | Publisher | `marc-b` |
-| Extension id | `marc-b.wolips-vscode` |
-| Version | `0.0.1` |
+| Extension id | `marc-b.webobjects-tools` |
+| Version | `0.1.0` |
 | Origin remote | `https://origin.cursor.com/git/marc-b/wolips-vscode.git` (private) |
+| Public repository | `https://github.com/marc-bq/webobjects-tools` |
 | Preferred local path | `~/Projects/wolips-vscode` |
 | Default branch | `main` |
 
@@ -321,10 +322,10 @@ Scripts:
 - `npm run watch` — rebuild the extension when sources change
 - `npm run watch:server` — rebuild the language server when its sources change
 - `npm test` — compile, then run the VS Code extension tests (`pretest` compiles first)
-- `npm run package` — write `wolips-vscode-0.0.1.vsix`, with `STORE.md` as its store page
+- `npm run package` — write `webobjects-tools-0.1.0.vsix`, with `STORE.md` as its store page
 - `npm run screenshots` — retake the store page screenshots in `images/`
 
-`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 98 tests pass.
+`npm test` runs the extension tests, including activation of `marc-b.webobjects-tools`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 98 tests pass.
 
 Downloaded VS Code 1.150 and later name their binary `Code` instead of `Electron`, and `@vscode/test-cli` 0.0.10 cannot start them. That is why the tests use Cursor.
 
@@ -344,6 +345,17 @@ If the test launcher cannot open VS Code, `npm run compile` is the minimum check
 
 Publishing to the Marketplace or Open VSX needs public image URLs: once the repository is public, add `--baseImagesUrl` with the raw file URL of the repository.
 
+### Publish
+
+The extension is published as `marc-b.webobjects-tools` to the Visual Studio Marketplace (VS Code) and to Open VSX (Cursor, VSCodium, and other editors). The store page is `STORE.md`; its images are served from the public GitHub repository, so push `main` there before publishing.
+
+1. Raise `version` in `package.json` and add a `CHANGELOG.md` entry.
+2. `npm test`, then `npm run package`.
+3. Visual Studio Marketplace: `npx vsce login marc-b` once with an Azure DevOps token (scope Marketplace › Manage), then `npm run publish:vscode`.
+4. Open VSX: `npx ovsx create-namespace marc-b -p <token>` once, then `npm run publish:openvsx -- -p <token>`.
+
+The display name is WebObjects Tools, not WOLips, so the store does not suggest an official WOLips extension. Settings and command ids keep the `wolips.` prefix.
+
 ### Run in the Extension Development Host
 
 1. Open `~/Projects/wolips-vscode` in VS Code or Cursor.
@@ -360,7 +372,7 @@ npm run compile
 npm run package
 ```
 
-In Cursor, open Extensions, choose the `...` menu, choose **Install from VSIX...**, and select `wolips-vscode-0.0.1.vsix`. From a terminal, `cursor --install-extension wolips-vscode-0.0.1.vsix` does the same. Reload the window, then open the WebObjects project folder.
+In Cursor, open Extensions, choose the `...` menu, choose **Install from VSIX...**, and select `webobjects-tools-0.1.0.vsix`. From a terminal, `cursor --install-extension wolips-vscode-0.0.1.vsix` does the same. Reload the window, then open the WebObjects project folder.
 
 Reinstalling a `.vsix` with the same version replaces the files on disk, but Cursor keeps running the old code until **Developer: Reload Window**. Searching settings for `wolips.syncScroll` confirms that the current build is loaded.
 

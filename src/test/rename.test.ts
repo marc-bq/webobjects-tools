@@ -67,7 +67,7 @@ suite("Renaming", () => {
   });
 
   test("F2 on a declaration name renames through the editor", async () => {
-    const extension = vscode.extensions.getExtension("marc-b.wolips-vscode");
+    const extension = vscode.extensions.getExtension("marc-b.webobjects-tools");
     await extension?.activate();
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wolips-rename-"));
     const bundle = path.join(dir, "Card.wo");

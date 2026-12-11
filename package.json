@@ -1,26 +1,32 @@
 {
-  "name": "wolips-vscode",
-  "displayName": "WOLips for VS Code",
-  "description": "WebObjects editing support for VS Code, inspired by the daily workflow of WOLips.",
-  "version": "0.0.1",
+  "name": "webobjects-tools",
+  "displayName": "WebObjects Tools",
+  "description": "WebObjects and Project Wonder support: component navigation and split layout, key path completion, template checks, launch and debug, and visual EOModel and API editors.",
+  "icon": "images/icon.png",
+  "version": "0.1.0",
   "publisher": "marc-b",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://origin.cursor.com/git/marc-b/wolips-vscode.git"
+    "url": "https://github.com/marc-bq/webobjects-tools.git"
   },
   "private": true,
   "engines": {
     "vscode": "^1.85.0"
   },
   "categories": [
-    "Programming Languages"
+    "Programming Languages",
+    "Debuggers",
+    "Other"
   ],
   "keywords": [
     "webobjects",
     "wonder",
+    "project wonder",
     "wolips",
-    "wod"
+    "wod",
+    "eomodel",
+    "java"
   ],
   "activationEvents": [
     "onLanguage:wod",
@@ -556,10 +562,12 @@
     "compile": "tsc -p ./ && tsc -p ./server",
     "watch": "tsc -watch -p ./",
     "watch:server": "tsc -watch -p ./server",
-    "package": "vsce package --readme-path STORE.md --no-rewrite-relative-links",
+    "package": "vsce package --readme-path STORE.md",
     "pretest": "npm run compile",
     "test": "vscode-test --label tests",
-    "screenshots": "npm run compile && vscode-test --label screenshots"
+    "screenshots": "npm run compile && vscode-test --label screenshots",
+    "publish:vscode": "vsce publish --readme-path STORE.md",
+    "publish:openvsx": "npx ovsx publish webobjects-tools-${npm_package_version}.vsix"
   },
   "dependencies": {
     "vscode-languageclient": "^9.0.1",
@@ -577,5 +585,13 @@
     "typescript": "^5.7.2",
     "vscode-oniguruma": "^2.0.1",
     "vscode-textmate": "^9.2.0"
+  },
+  "homepage": "https://github.com/marc-bq/webobjects-tools#readme",
+  "bugs": {
+    "url": "https://github.com/marc-bq/webobjects-tools/issues"
+  },
+  "galleryBanner": {
+    "color": "#1a365d",
+    "theme": "dark"
   }
 }

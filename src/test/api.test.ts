@@ -77,7 +77,7 @@ suite("API editor", () => {
   });
 
   test("opens .api files in the visual editor", async () => {
-    const extension = vscode.extensions.getExtension("marc-b.wolips-vscode");
+    const extension = vscode.extensions.getExtension("marc-b.webobjects-tools");
     await extension?.activate();
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wolips-api-"));
     const file = path.join(dir, "Card.api");

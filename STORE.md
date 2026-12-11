@@ -1,4 +1,4 @@
-# WOLips for VS Code
+# WebObjects Tools
 
 WebObjects and Project Wonder tooling for VS Code and Cursor. It brings the everyday WOLips workflow from Eclipse to the editor: components open as HTML, `.wod`, and Java side by side; you can jump between them; key paths and bindings complete and are checked as you type; and there are visual editors for EOModels and `.api` files.
 
@@ -148,6 +148,10 @@ All commands are in the Command Palette under **WebObjects**:
 
 On Windows and Linux, use `Ctrl` instead of `Cmd`.
 
+## Feedback
+
+Report problems and ideas in the [issue tracker](https://github.com/marc-bq/webobjects-tools/issues).
+
 ## License
 
-MIT
+MIT. This is an independent project. It is not affiliated with Apple or with the WOLips project of the WOCommunity.

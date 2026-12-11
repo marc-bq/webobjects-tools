@@ -159,7 +159,7 @@ suite("Component navigation", () => {
   });
 
   test("completion provider offers key paths in the editor", async () => {
-    const extension = vscode.extensions.getExtension("marc-b.wolips-vscode");
+    const extension = vscode.extensions.getExtension("marc-b.webobjects-tools");
     await extension?.activate();
     const document = await vscode.workspace.openTextDocument(wod);
     const at = offsetOf(document.getText(), "title = user.name") + "title = user.".length;
@@ -242,7 +242,7 @@ suite("Component navigation", () => {
   });
 
   test("definition provider resolves HTML names through the editor command", async () => {
-    const extension = vscode.extensions.getExtension("marc-b.wolips-vscode");
+    const extension = vscode.extensions.getExtension("marc-b.webobjects-tools");
     await extension?.activate();
     const document = await vscode.workspace.openTextDocument(html);
     const position = document.positionAt(offsetOf(document.getText(), "PageTitle") + 1);
@@ -256,7 +256,7 @@ suite("Component navigation", () => {
   });
 
   test("registers reverse navigation commands", async () => {
-    const extension = vscode.extensions.getExtension("marc-b.wolips-vscode");
+    const extension = vscode.extensions.getExtension("marc-b.webobjects-tools");
     await extension?.activate();
     const commands = await vscode.commands.getCommands(true);
     assert.ok(commands.includes("wolips.showBindingUsages"));
