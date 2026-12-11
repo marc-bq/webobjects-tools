@@ -45,7 +45,8 @@
     "onCustomEditor:wolips.eomodelEditor",
     "onCommand:wolips.openEOModel",
     "workspaceContains:**/*.eomodeld/index.eomodeld",
-    "onCommand:wolips.newComponent"
+    "onCommand:wolips.newComponent",
+    "onCommand:wolips.renameComponent"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -148,6 +149,10 @@
       {
         "command": "wolips.newComponent",
         "title": "WebObjects: New Component"
+      },
+      {
+        "command": "wolips.renameComponent",
+        "title": "WebObjects: Rename Component"
       }
     ],
     "configuration": {
@@ -235,6 +240,11 @@
           "command": "wolips.openComponent",
           "when": "editorLangId == wod || editorLangId == html || editorLangId == java || editorLangId == woo || editorLangId == woapi",
           "group": "navigation"
+        },
+        {
+          "command": "wolips.renameComponent",
+          "when": "editorLangId == wod || editorLangId == html || editorLangId == java",
+          "group": "1_modification"
         }
       ],
       "explorer/context": [
@@ -252,6 +262,11 @@
           "command": "wolips.newComponent",
           "when": "explorerResourceIsFolder",
           "group": "navigation@9"
+        },
+        {
+          "command": "wolips.renameComponent",
+          "when": "resourceFilename =~ /\\.wo$/ || resourceExtname == .wod || resourceExtname == .html",
+          "group": "7_modification"
         }
       ],
       "commandPalette": [

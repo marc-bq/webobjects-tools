@@ -160,6 +160,13 @@ New component wizard:
 - The superclass list starts with the one most workspace components extend, then `WOComponent`, `ERXComponent`, `ERXNonSynchronizingComponent`, and `ERXStatelessComponent`; **Other…** takes any name. Imports are added for framework classes and for workspace classes in another package.
 - Nothing is written when any of the files or the bundle folder already exists.
 
+Renaming:
+
+- **Rename Symbol** (F2) on a `.wod` declaration name or an HTML `<webobject name>` renames the declaration and every `<webobject>` that uses it, in the `.wod` and all HTML files of the component. It refuses a name the `.wod` already declares.
+- **WebObjects: Rename Component** (editor and Explorer context menus, on HTML, `.wod`, Java, or a `.wo` folder) renames the `.wo` bundle and the files in it named after the component, the `.api` file and its `class` attribute, `.wod` declarations of that type in every component, and `<wo:Name>` / `</wo:Name>` tags in every template.
+- The Java class is renamed through the Java language support (Language Support for Java renames the file and every Java reference). Without it, the class file gets the class declaration, constructors, and `Name.class` references renamed, and the file is renamed; other Java references are left for the user, and the command says so.
+- Open files are saved before and after a component rename.
+
 Sample files for a visual check are in `examples/`: `examples/Main.wo/` (`Main.html`, `Main.wod`, `Main.woo`, `Main.api`) and `examples/Inline.html`.
 
 ## Decisions
@@ -221,6 +228,11 @@ Wizard modules:
 - `src/wizard/newComponent.ts` — plans the new component's files and suggests locations
 - `src/wizard/register.ts` — the **New Component** command
 
+Refactoring modules:
+
+- `src/refactor/rename.ts` — declaration renames and component rename plans
+- `src/refactor/register.ts` — the rename provider and **Rename Component** command
+
 Layout modules:
 
 - `files.ts` — locate the HTML, `.wod`, Java, `.woo`, and `.api` files of a component
@@ -259,7 +271,7 @@ Scripts:
 - `npm test` — compile, then run the VS Code extension tests (`pretest` compiles first)
 - `npm run package` — write `wolips-vscode-0.0.1.vsix`
 
-`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 80 tests pass.
+`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 85 tests pass.
 
 Downloaded VS Code 1.150 and later name their binary `Code` instead of `Electron`, and `@vscode/test-cli` 0.0.10 cannot start them. That is why the tests use Cursor.
 
@@ -316,4 +328,4 @@ Do these in order.
 2. **Phase 5 — launch and debug.** Done for Maven and Ant bundles, launch and attach.
 3. **Phase 6 — EOModel.** Done: reading old-style and XML models, the visual editor, format-preserving saves, and a first model diagram.
 
-After that, parity work: the component wizard is done; still to do are the visual `.api` editor, EOGenerator, renames, builds from the extension, and deployment through scripts the project already has.
+After that, parity work: the component wizard and renames are done; still to do are the visual `.api` editor, EOGenerator, builds from the extension, and deployment through scripts the project already has.

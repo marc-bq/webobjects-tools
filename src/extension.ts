@@ -3,6 +3,7 @@ import * as vscode from "vscode";
 import { registerEOModelEditor } from "./eomodel/editor";
 import { registerLaunch } from "./launch/register";
 import { registerWizards } from "./wizard/register";
+import { registerRefactoring } from "./refactor/register";
 import { registerLayout } from "./layout/register";
 import { registerNavigation } from "./navigation/register";
 import {
@@ -20,6 +21,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   registerLaunch(context);
   registerEOModelEditor(context);
   registerWizards(context);
+  registerRefactoring(context);
   const serverModule = context.asAbsolutePath(
     path.join("server", "out", "server.js"),
   );
