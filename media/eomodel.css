@@ -253,3 +253,11 @@ td.center {
 .diagram line.rel.many {
   stroke-width: 3.5;
 }
+
+input.code {
+  font-family: var(--vscode-editor-font-family);
+}
+
+.adder input.code {
+  width: 320px;
+}

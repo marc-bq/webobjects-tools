@@ -50,7 +50,9 @@
     "onCommand:wolips.build",
     "onCommand:wolips.deploy",
     "onCommand:workbench.action.tasks.runTask",
-    "onCommand:wolips.generateEOClasses"
+    "onCommand:wolips.generateEOClasses",
+    "onCustomEditor:wolips.apiEditor",
+    "onCommand:wolips.editComponentApi"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -169,6 +171,10 @@
       {
         "command": "wolips.generateEOClasses",
         "title": "WebObjects: Generate EO Classes"
+      },
+      {
+        "command": "wolips.editComponentApi",
+        "title": "WebObjects: Edit Component API"
       }
     ],
     "configuration": {
@@ -341,6 +347,13 @@
           "command": "wolips.showBindingUsages",
           "when": "editorLangId == java"
         }
+      ],
+      "editor/title": [
+        {
+          "command": "wolips.editComponentApi",
+          "when": "resourceExtname == .api && activeCustomEditorId != wolips.apiEditor",
+          "group": "navigation"
+        }
       ]
     },
     "keybindings": [
@@ -487,6 +500,16 @@
         "selector": [
           {
             "filenamePattern": "**/*.eomodeld/index.eomodeld"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "wolips.apiEditor",
+        "displayName": "WebObjects API Editor",
+        "selector": [
+          {
+            "filenamePattern": "*.api"
           }
         ],
         "priority": "default"

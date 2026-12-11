@@ -5,6 +5,7 @@ import { registerLaunch } from "./launch/register";
 import { registerWizards } from "./wizard/register";
 import { registerRefactoring } from "./refactor/register";
 import { registerTasks } from "./tasks/register";
+import { registerApiEditor } from "./api/editor";
 import { registerLayout } from "./layout/register";
 import { registerNavigation } from "./navigation/register";
 import {
@@ -24,6 +25,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   registerWizards(context);
   registerRefactoring(context);
   registerTasks(context);
+  registerApiEditor(context);
   const serverModule = context.asAbsolutePath(
     path.join("server", "out", "server.js"),
   );

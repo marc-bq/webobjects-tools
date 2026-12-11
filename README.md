@@ -23,7 +23,7 @@ Cloud checkouts of this repository have used `/agent/repos/tmp-6293400cd634e04f`
 
 ## Status
 
-MVP phases 0 through 3 are on `main`. HEAD at the time this README was written is `fa1a855` (`feat: add configurable split layout for WO components`). Later commits on `main` may move HEAD; the phase history below is the MVP baseline.
+Phases 0 through 6 and the parity work are on `main`. The table lists the commit where each piece landed.
 
 | Phase | What landed | Baseline commit |
 | --- | --- | --- |
@@ -31,8 +31,13 @@ MVP phases 0 through 3 are on `main`. HEAD at the time this README was written i
 | 1 | TextMate highlighting for `.wod`, HTML `<webobject>` and `<wo:...>` tags, light `.woo` and `.api` highlighting | `9875818` |
 | 2 | Ctrl-click / Cmd-click navigation among HTML, `.wod`, and Java, plus reverse usages | `fd21ef8` |
 | 3 | Configurable split layout of real editor groups for a component | `fa1a855` |
+| — | Scroll sync between HTML, `.wod`, and Java | `3fe1f01` |
+| 4 | Completion of key paths, element types, and binding keys; diagnostics | `18648f0`, `f2a4253`, `28dbc72` |
+| 5 | `webobjects` launch and attach through Debugger for Java | `208f629` |
+| 6 | Visual EOModel editor with format-preserving saves | `8299fef` |
+| Parity | New component wizard, renames, build and deploy tasks, EOGenerator, `.api` editor | `3f21c42`, `a5ae563`, `a7e96fd`, `a276c90`, `e00939d` |
 
-Phases 4 to 6 are done: completion and diagnostics, Maven-first launch and debug, and the visual EOModel editor. Still to do is and the remaining WOLips parity work.
+Phases 4 to 6 are done: completion and diagnostics, Maven-first launch and debug, and the visual EOModel editor. The parity work is done too: the `.api` editor, the component wizard, EOGenerator, renames, builds, and deployment through the project's scripts.
 
 ### What already works
 
@@ -192,6 +197,16 @@ Build and deploy:
 
 On the Wonder sources, task discovery finds 163 projects: 34 applications, 82 frameworks, 22 Ant projects, and the parent and jar modules.
 
+API editor:
+
+- Opening an `.api` file shows the visual editor; **Open as text** switches to the text editor, and **WebObjects: Edit Component API** (also an editor title button on `.api` files) switches back.
+- It edits the `class` attribute, whether the component wraps content, and the bindings: name, required, `defaults` list (Actions, Boolean, Date Format Strings, Direct Action Classes, Direct Actions, Frameworks, MIME Types, Number Format Strings, Page Names, Resources, YES/NO), order, and deletion. **Add bindings from Java** adds the fields and setters of the component class that are not bindings yet.
+- Validations show their message and condition. Conditions are edited as expressions such as `unbound(action) && (bound(href) || !settable(value))`, with `bound`, `unbound`, `settable`, `unsettable`, `gettable`, `ungettable`, `!`, `&&`, `||`, and parentheses. Conditions that use other elements (such as `<count>`) are kept as written and edited as text.
+- Edits go through the text document, so undo, redo, save, and the dirty marker work as in any editor. Attributes and elements the editor does not show (`passthrough`, `settable`, comments, extra `<wo>` attributes) are kept. Files are written in the WOLips layout (tabs, a blank line before the bindings and before each validation).
+- Diagnostics and binding completion read the saved `.api` files, so required bindings and validations added here are checked in templates.
+
+On the 936 `.api` files of the Wonder sources, writing and reading back gives the same definition for every file, and 655 of the 657 conditions shown as expressions parse back to the same condition tree; the other two group several `<not>` children under `<and>`, which means the same.
+
 Sample files for a visual check are in `examples/`: `examples/Main.wo/` (`Main.html`, `Main.wod`, `Main.woo`, `Main.api`) and `examples/Inline.html`.
 
 ## Decisions
@@ -264,6 +279,12 @@ Task modules:
 - `src/tasks/projects.ts` — finds Maven and Ant projects and deploy scripts
 - `src/tasks/register.ts` — the `webobjects` task provider and the **Build** and **Deploy** commands
 
+API editor modules:
+
+- `src/api/apiDocument.ts` — `.api` reading and writing, and condition expressions
+- `src/api/editor.ts` — the custom editor, its operations, and **Edit Component API**
+- `media/api.js` — the editor webview
+
 Layout modules:
 
 - `files.ts` — locate the HTML, `.wod`, Java, `.woo`, and `.api` files of a component
@@ -302,7 +323,7 @@ Scripts:
 - `npm test` — compile, then run the VS Code extension tests (`pretest` compiles first)
 - `npm run package` — write `wolips-vscode-0.0.1.vsix`
 
-`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 93 tests pass.
+`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 98 tests pass.
 
 Downloaded VS Code 1.150 and later name their binary `Code` instead of `Electron`, and `@vscode/test-cli` 0.0.10 cannot start them. That is why the tests use Cursor.
 
@@ -353,10 +374,9 @@ MIT. See [LICENSE](LICENSE).
 
 ## Next work
 
-Do these in order.
-
 1. **Phase 4 — completion and diagnostics.** Done. The analysis lives in the extension with the component index; moving it into the language server means moving the index and parsers too.
 2. **Phase 5 — launch and debug.** Done for Maven and Ant bundles, launch and attach.
 3. **Phase 6 — EOModel.** Done: reading old-style and XML models, the visual editor, format-preserving saves, and a first model diagram.
+4. **Parity work.** Done: the visual `.api` editor, the component wizard, EOGenerator, renames, builds from the extension, and deployment through the project's scripts.
 
-After that, parity work: the component wizard, renames, builds from the extension, and deployment through the project's scripts are done; EOGenerator is done too; still to do is the visual `.api` editor.
+Possible next steps: move the analysis into the language server together with the component index; read `.api` files and prototypes from framework jars; let the EOModel diagram be arranged by hand and remember positions; add fetch specification editing to the EOModel editor.
