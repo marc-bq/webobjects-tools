@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "WebObjects API",
+  "scopeName": "text.xml.woapi",
+  "patterns": [
+    {
+      "name": "comment.block.xml.woapi",
+      "begin": "<!--",
+      "end": "-->"
+    },
+    {
+      "name": "meta.tag.xml.woapi",
+      "begin": "(</?)([A-Za-z_][\\w:.-]*)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.xml.woapi"
+        },
+        "2": {
+          "name": "entity.name.tag.xml.woapi"
+        }
+      },
+      "end": "(/?>)",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.xml.woapi"
+        }
+      },
+      "patterns": [
+        {
+          "match": "([A-Za-z_:][\\w:.-]*)\\s*(=)",
+          "captures": {
+            "1": {
+              "name": "entity.other.attribute-name.xml.woapi"
+            },
+            "2": {
+              "name": "keyword.operator.assignment.xml.woapi"
+            }
+          }
+        },
+        {
+          "name": "string.quoted.double.xml.woapi",
+          "begin": "\"",
+          "end": "\""
+        },
+        {
+          "name": "string.quoted.single.xml.woapi",
+          "begin": "'",
+          "end": "'"
+        }
+      ]
+    }
+  ]
+}

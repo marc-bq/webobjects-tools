@@ -1,0 +1,44 @@
+// Sample component declarations for highlighting checks.
+/* Block comments are part of the .wod syntax. */
+
+PageTitle : WOString {
+	value = "WOLips";
+	escapeHTML = NO;
+}
+
+Greeting : WOString {
+	value = session.user.name;
+	valueWhenEmpty = "Guest";
+}
+
+ShowDetails : WOConditional {
+	condition = showDetails;
+	negate = YES;
+}
+
+ItemList : WORepetition {
+	list = items;
+	item = currentItem;
+	index = currentIndex;
+	count = 12;
+}
+
+DetailsLink : WOHyperlink {
+	action = showDetails;
+	string = 'Details';
+	title = ^parentTitle;
+}
+
+SearchField : WOTextField {
+	value = ?searchText;
+}
+
+OptionalBlock : WOConditional {
+	condition = enabled
+	negate = false
+}
+
+QuotedName : WOGenericContainer {
+	elementName = "div";
+	class = session.style.rowClass;
+}

@@ -1,0 +1,203 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "WebObjects HTML injection",
+  "scopeName": "text.html.webobjects",
+  "injectionSelector": "L:text.html.basic -comment.block.html -comment.block",
+  "patterns": [
+    {
+      "include": "#webobject-tag"
+    },
+    {
+      "include": "#wo-tag"
+    },
+    {
+      "include": "#dollar-binding"
+    }
+  ],
+  "repository": {
+    "webobject-tag": {
+      "begin": "(?i)(</?)(webobject)\\b",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.html.webobjects"
+        },
+        "2": {
+          "name": "support.class.component.webobjects"
+        }
+      },
+      "end": "(/?>)",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.end.html.webobjects"
+        }
+      },
+      "name": "meta.tag.webobject.html",
+      "patterns": [
+        {
+          "include": "#name-attribute"
+        },
+        {
+          "include": "#attribute"
+        }
+      ]
+    },
+    "wo-tag": {
+      "begin": "(?i)(</?)(wo:[A-Za-z_][\\w:.-]*)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.html.webobjects"
+        },
+        "2": {
+          "name": "support.class.component.webobjects"
+        }
+      },
+      "end": "(/?>)",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.end.html.webobjects"
+        }
+      },
+      "name": "meta.tag.wo.html",
+      "patterns": [
+        {
+          "include": "#attribute"
+        }
+      ]
+    },
+    "name-attribute": {
+      "begin": "(?i)\\b(name)\\b\\s*(=)",
+      "beginCaptures": {
+        "1": {
+          "name": "entity.other.attribute-name.webobjects"
+        },
+        "2": {
+          "name": "keyword.operator.assignment.webobjects"
+        }
+      },
+      "end": "(?=[\\s/>])|(?<=\")|(?<=')",
+      "patterns": [
+        {
+          "match": "\"([^\"]*)\"",
+          "captures": {
+            "0": {
+              "name": "string.quoted.double.html.webobjects"
+            },
+            "1": {
+              "name": "entity.name.function.element.webobjects"
+            }
+          }
+        },
+        {
+          "match": "'([^']*)'",
+          "captures": {
+            "0": {
+              "name": "string.quoted.single.html.webobjects"
+            },
+            "1": {
+              "name": "entity.name.function.element.webobjects"
+            }
+          }
+        },
+        {
+          "match": "[A-Za-z_][\\w.-]*",
+          "name": "entity.name.function.element.webobjects"
+        }
+      ]
+    },
+    "attribute": {
+      "patterns": [
+        {
+          "match": "[A-Za-z_:][\\w:.-]*",
+          "name": "entity.other.attribute-name.webobjects"
+        },
+        {
+          "match": "=",
+          "name": "keyword.operator.assignment.webobjects"
+        },
+        {
+          "name": "string.quoted.double.html.webobjects",
+          "begin": "\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.html.webobjects"
+            }
+          },
+          "end": "\"",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.html.webobjects"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#binding-value"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.html.webobjects",
+          "begin": "'",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.html.webobjects"
+            }
+          },
+          "end": "'",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.html.webobjects"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#binding-value"
+            }
+          ]
+        },
+        {
+          "include": "#binding-value"
+        }
+      ]
+    },
+    "binding-value": {
+      "patterns": [
+        {
+          "match": "\\$(?:(?i:true|false|yes|no|null|nil)\\b|-?\\d+(?:\\.\\d+)?)",
+          "name": "constant.language.binding.webobjects"
+        },
+        {
+          "match": "\\$[A-Za-z_@][\\w.@]*(?:\\([^\"']*\\))?",
+          "name": "variable.other.property.binding.webobjects"
+        },
+        {
+          "match": "\\^[A-Za-z_@][\\w.@]*",
+          "name": "variable.language.parent-binding.webobjects"
+        },
+        {
+          "match": "\\[([A-Za-z_@^$][\\w.@^$]*)\\]",
+          "captures": {
+            "0": {
+              "name": "variable.other.keypath.webobjects"
+            }
+          }
+        }
+      ]
+    },
+    "dollar-binding": {
+      "patterns": [
+        {
+          "match": "(?<=[\"'])\\s*\\$(?:(?i:true|false|yes|no|null|nil)\\b|-?\\d+(?:\\.\\d+)?)",
+          "name": "constant.language.binding.webobjects"
+        },
+        {
+          "match": "(?<=[\"'])\\s*\\$[A-Za-z_@][\\w.@]*(?:\\([^\"']*\\))?",
+          "name": "variable.other.property.binding.webobjects"
+        },
+        {
+          "match": "(?<=[\"'])\\s*\\^[A-Za-z_@][\\w.@]*",
+          "name": "variable.language.parent-binding.webobjects"
+        }
+      ]
+    }
+  }
+}
