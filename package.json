@@ -1,0 +1,79 @@
+{
+  "name": "wolips-vscode",
+  "displayName": "WOLips for VS Code",
+  "description": "WebObjects editing support for VS Code, inspired by the daily workflow of WOLips.",
+  "version": "0.0.1",
+  "publisher": "marc-b",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://origin.cursor.com/git/marc-b/wolips-vscode.git"
+  },
+  "private": true,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "webobjects",
+    "wonder",
+    "wolips",
+    "wod"
+  ],
+  "activationEvents": [
+    "onLanguage:wod",
+    "onLanguage:html",
+    "workspaceContains:**/*.wod",
+    "workspaceContains:**/*.wo",
+    "workspaceContains:**/*.wo/**"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "wod",
+        "aliases": [
+          "WOD",
+          "WebObjects Declarations"
+        ],
+        "extensions": [
+          ".wod"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "wod",
+        "scopeName": "source.wod",
+        "path": "./syntaxes/wod.tmLanguage.json"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./ && tsc -p ./server",
+    "watch": "tsc -watch -p ./",
+    "watch:server": "tsc -watch -p ./server",
+    "package": "vsce package --baseContentUrl https://origin.cursor.com/git/marc-b/wolips-vscode.git --baseImagesUrl https://origin.cursor.com/git/marc-b/wolips-vscode.git",
+    "pretest": "npm run compile",
+    "test": "vscode-test"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1",
+    "vscode-languageserver": "^9.0.1",
+    "vscode-languageserver-textdocument": "^1.0.12"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.10.2",
+    "@types/vscode": "^1.85.0",
+    "@vscode/test-cli": "^0.0.10",
+    "@vscode/test-electron": "^2.4.1",
+    "@vscode/vsce": "^3.2.1",
+    "mocha": "^10.8.2",
+    "typescript": "^5.7.2"
+  }
+}

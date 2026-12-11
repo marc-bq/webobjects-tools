@@ -1,0 +1,4 @@
+// Fixture used only so the test workspace contains a .wod file.
+PageTitle : WOString {
+	value = "WOLips";
+}
