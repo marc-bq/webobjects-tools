@@ -152,6 +152,14 @@ Saving keeps the original files: both old-style (OpenStep) and XML property list
 
 This was checked against the 34 models of the Wonder sources: all 209 entity and index files come back byte for byte when nothing changes, and 1,045 random edits (changed values, removed keys, added keys, added and removed rows) all parse back to the edited model.
 
+New component wizard:
+
+- **WebObjects: New Component** (also on folders in the Explorer) asks for the name, the template (HTML and `.wod`, or inline HTML with Wonder tags), the superclass, the Java package, and whether to write an `.api` file.
+- It creates `Name.wo/` with `Name.html`, `Name.wod` (HTML and WOD template only), and `Name.woo`, an optional `Name.api` beside the bundle, and `Name.java` with the `WOContext` constructor. It then opens the component in the split layout.
+- The target folder is the components folder of the file or folder it was started from. The Java folder and package default to where most sibling components keep their classes, else the project's `src/main/java` (Maven) or `Sources` (WOLips) folder.
+- The superclass list starts with the one most workspace components extend, then `WOComponent`, `ERXComponent`, `ERXNonSynchronizingComponent`, and `ERXStatelessComponent`; **Other…** takes any name. Imports are added for framework classes and for workspace classes in another package.
+- Nothing is written when any of the files or the bundle folder already exists.
+
 Sample files for a visual check are in `examples/`: `examples/Main.wo/` (`Main.html`, `Main.wod`, `Main.woo`, `Main.api`) and `examples/Inline.html`.
 
 ## Decisions
@@ -208,6 +216,11 @@ EOModel modules:
 - `src/eomodel/editor.ts` — the custom editor and the **Open EOModel** command
 - `media/eomodel.js`, `media/eomodel.css` — the editor webview
 
+Wizard modules:
+
+- `src/wizard/newComponent.ts` — plans the new component's files and suggests locations
+- `src/wizard/register.ts` — the **New Component** command
+
 Layout modules:
 
 - `files.ts` — locate the HTML, `.wod`, Java, `.woo`, and `.api` files of a component
@@ -246,7 +259,7 @@ Scripts:
 - `npm test` — compile, then run the VS Code extension tests (`pretest` compiles first)
 - `npm run package` — write `wolips-vscode-0.0.1.vsix`
 
-`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 76 tests pass.
+`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 80 tests pass.
 
 Downloaded VS Code 1.150 and later name their binary `Code` instead of `Electron`, and `@vscode/test-cli` 0.0.10 cannot start them. That is why the tests use Cursor.
 
@@ -303,4 +316,4 @@ Do these in order.
 2. **Phase 5 — launch and debug.** Done for Maven and Ant bundles, launch and attach.
 3. **Phase 6 — EOModel.** Done: reading old-style and XML models, the visual editor, format-preserving saves, and a first model diagram.
 
-After that, parity work can add the visual `.api` editor, component wizards, EOGenerator, renames, builds from the extension, and deployment through scripts the project already has.
+After that, parity work: the component wizard is done; still to do are the visual `.api` editor, EOGenerator, renames, builds from the extension, and deployment through scripts the project already has.

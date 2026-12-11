@@ -44,7 +44,8 @@
     "onDebugDynamicConfigurations:webobjects",
     "onCustomEditor:wolips.eomodelEditor",
     "onCommand:wolips.openEOModel",
-    "workspaceContains:**/*.eomodeld/index.eomodeld"
+    "workspaceContains:**/*.eomodeld/index.eomodeld",
+    "onCommand:wolips.newComponent"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -143,6 +144,10 @@
       {
         "command": "wolips.openEOModel",
         "title": "WebObjects: Open EOModel"
+      },
+      {
+        "command": "wolips.newComponent",
+        "title": "WebObjects: New Component"
       }
     ],
     "configuration": {
@@ -242,6 +247,11 @@
           "command": "wolips.openEOModel",
           "when": "explorerResourceIsFolder && resourceExtname == .eomodeld",
           "group": "navigation"
+        },
+        {
+          "command": "wolips.newComponent",
+          "when": "explorerResourceIsFolder",
+          "group": "navigation@9"
         }
       ],
       "commandPalette": [
