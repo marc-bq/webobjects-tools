@@ -55,6 +55,15 @@ Navigation (Ctrl-click on Windows and Linux, Cmd-click on macOS):
 
 The component index walks `*.wo` directories and matches Java classes by simple name, so the `.java` file can live in another directory. Repeated names such as `Main` stay in the nearer module. `target/`, `build/`, `out/`, and `node_modules/` are skipped.
 
+Scroll sync (setting `wolips.syncScroll`, on by default) follows the cursor in HTML and `.wod` editors:
+
+- On an HTML `<webobject>` name, the visible `.wod` editor scrolls to the declaration and highlights it.
+- On a `.wod` binding key or key path, or an HTML `$` binding, the visible Java editor scrolls to the member and highlights it.
+- On a `.wod` declaration name, the visible HTML editor scrolls to the matching `<webobject>`.
+- Only editors already on screen move. Their cursor and focus stay where they are, and no file is opened.
+- Element types (`<wo:...>` tag names and `.wod` types) do not scroll Java to the class declaration.
+- The highlight clears when the cursor leaves the name or key path.
+
 Known navigation limits: nested key paths stop when the intermediate type is not a workspace class; parent bindings (`^name`) and quoted literals do not navigate to Java; framework element classes navigate only when their `.java` source is in the workspace.
 
 Split layout uses real text editors (`vscode.setEditorLayout` and `showTextDocument`), so search, folding, bookmarks, and later breakpoints stay available.
@@ -106,6 +115,7 @@ Navigation modules:
 - `kvc.ts`, `aliases.ts` — key-path names and tag aliases
 - `usages.ts` — reverse HTML and `.wod` usages
 - `register.ts` — definition provider, commands, CodeLens
+- `syncScroll.ts` — scrolls the visible companion editor to the definition under the cursor
 
 Layout modules:
 
@@ -145,7 +155,11 @@ Scripts:
 - `npm test` — compile, then run the VS Code extension tests (`pretest` compiles first)
 - `npm run package` — write `wolips-vscode-0.0.1.vsix`
 
-`npm test` downloads a VS Code test instance and runs the extension tests, including activation of `marc-b.wolips-vscode`. Phase 3 verification recorded 31 passing tests. On a machine without a display, use a display such as `DISPLAY=:1`, or:
+`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 32 tests pass.
+
+Downloaded VS Code 1.150 and later name their binary `Code` instead of `Electron`, and `@vscode/test-cli` 0.0.10 cannot start them. That is why the tests use Cursor.
+
+On a machine without a display, use a display such as `DISPLAY=:1`, or:
 
 ```bash
 xvfb-run -a npm test
@@ -169,7 +183,9 @@ npm run compile
 npm run package
 ```
 
-In Cursor, open Extensions, choose the `...` menu, choose **Install from VSIX...**, and select `wolips-vscode-0.0.1.vsix`. Reload the window, then open the WebObjects project folder.
+In Cursor, open Extensions, choose the `...` menu, choose **Install from VSIX...**, and select `wolips-vscode-0.0.1.vsix`. From a terminal, `cursor --install-extension wolips-vscode-0.0.1.vsix` does the same. Reload the window, then open the WebObjects project folder.
+
+Reinstalling a `.vsix` with the same version replaces the files on disk, but Cursor keeps running the old code until **Developer: Reload Window**. Searching settings for `wolips.syncScroll` confirms that the current build is loaded.
 
 ## References
 

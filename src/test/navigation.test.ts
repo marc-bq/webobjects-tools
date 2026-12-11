@@ -82,6 +82,19 @@ suite("Component navigation", () => {
     assert.strictEqual(snippet(componentType[0]), "PersonCard");
   });
 
+  test("scroll sync skips WOD types but still resolves names and key paths", () => {
+    const index = buildIndex([fixtures]);
+    const wodText = read(wod);
+    const at = (needle: string) => offsetOf(wodText, needle) + 1;
+    const noTypes = { includeTypes: false };
+    assert.deepStrictEqual(resolveDefinition(index, wod, wodText, at("WOString"), undefined, noTypes), []);
+    assert.ok(resolveDefinition(index, wod, wodText, at("greeting"), undefined, noTypes)[0]?.file.endsWith("Main.java"));
+
+    const htmlText = read(html);
+    const name = resolveDefinition(index, html, htmlText, offsetOf(htmlText, "PageTitle") + 1, undefined, noTypes);
+    assert.ok(name[0]?.file.endsWith("Main.wod"));
+  });
+
   test("WOD key path opens the Java member", () => {
     const hits = define(wod, "greeting");
     assert.ok(hits[0]?.file.endsWith("Main.java"), hits[0]?.file);

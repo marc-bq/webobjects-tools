@@ -4,6 +4,7 @@ import { buildIndex, componentsForJava, javaForComponent, WorkspaceIndex } from 
 import { positionAt, OffsetRange } from "./text";
 import { resolveDefinition, TargetLocation } from "./resolve";
 import { findBindingUsages, usageCounts } from "./usages";
+import { registerSyncScroll } from "./syncScroll";
 
 let index: WorkspaceIndex | undefined;
 let building: Promise<WorkspaceIndex> | undefined;
@@ -23,6 +24,7 @@ export function registerNavigation(context: vscode.ExtensionContext): void {
   watcher.onDidChange(refresh);
   watcher.onDidDelete(refresh);
   context.subscriptions.push(vscode.workspace.onDidSaveTextDocument(refresh));
+  registerSyncScroll(context);
 
   const provider: vscode.DefinitionProvider = {
     provideDefinition(document, position) {
@@ -78,7 +80,7 @@ export function registerNavigation(context: vscode.ExtensionContext): void {
   );
 }
 
-async function ensureIndex(): Promise<WorkspaceIndex> {
+export async function ensureIndex(): Promise<WorkspaceIndex> {
   if (index) {
     return index;
   }
@@ -92,7 +94,7 @@ async function ensureIndex(): Promise<WorkspaceIndex> {
   return building;
 }
 
-function readOpenOrDisk(file: string): string | undefined {
+export function readOpenOrDisk(file: string): string | undefined {
   const open = vscode.workspace.textDocuments.find((doc) => doc.uri.fsPath === file);
   if (open) {
     return open.getText();
@@ -131,7 +133,7 @@ function locationOf(hit: TargetLocation, text: string): vscode.Location {
   return new vscode.Location(vscode.Uri.file(hit.file), toRange(text, hit.range));
 }
 
-function toRange(text: string, range: OffsetRange): vscode.Range {
+export function toRange(text: string, range: OffsetRange): vscode.Range {
   const start = positionAt(text, range.start);
   const end = positionAt(text, range.end);
   return new vscode.Range(start.line, start.character, end.line, end.character);

@@ -138,6 +138,11 @@
     "configuration": {
       "title": "WOLips",
       "properties": {
+        "wolips.syncScroll": {
+          "type": "boolean",
+          "default": true,
+          "description": "When the cursor is on a WebObject name in HTML, scroll the visible WOD editor to its declaration; when it is on a key path in HTML or WOD, scroll the visible Java editor to the member. Other editors keep their cursor and focus."
+        },
         "wolips.componentLayout": {
           "type": "object",
           "default": {

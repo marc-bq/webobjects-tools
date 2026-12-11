@@ -20,6 +20,11 @@ export interface TargetLocation {
 
 export type FileText = (file: string) => string | undefined;
 
+export interface ResolveOptions {
+  /** Include targets for WO tag names and WOD types, which open a Java class. */
+  includeTypes?: boolean;
+}
+
 export function readDisk(file: string): string | undefined {
   try {
     return fs.readFileSync(file, "utf8");
@@ -34,13 +39,15 @@ export function resolveDefinition(
   text: string,
   offset: number,
   read: FileText = readDisk,
+  options: ResolveOptions = {},
 ): TargetLocation[] {
+  const includeTypes = options.includeTypes !== false;
   const lower = file.toLowerCase();
   if (lower.endsWith(".wod")) {
-    return resolveWod(index, file, text, offset, read);
+    return resolveWod(index, file, text, offset, read, includeTypes);
   }
   if (lower.endsWith(".html") || lower.endsWith(".htm")) {
-    return resolveHtml(index, file, text, offset, read);
+    return resolveHtml(index, file, text, offset, read, includeTypes);
   }
   return [];
 }
@@ -51,6 +58,7 @@ function resolveHtml(
   text: string,
   offset: number,
   read: FileText,
+  includeTypes: boolean,
 ): TargetLocation[] {
   const model = parseHtml(text);
   const nameHit = model.names.find((item) => contains(item.range, offset) || contains(item.attributeRange, offset));
@@ -78,7 +86,7 @@ function resolveHtml(
     return resolveKeyPath(index, file, binding.segments, offset, read);
   }
 
-  const tag = model.tags.find((item) => contains(item.range, offset));
+  const tag = includeTypes ? model.tags.find((item) => contains(item.range, offset)) : undefined;
   if (tag) {
     const className = resolveTagClassName(tag.localName);
     const found = findClass(index, className, file);
@@ -96,6 +104,7 @@ function resolveWod(
   text: string,
   offset: number,
   read: FileText,
+  includeTypes: boolean,
 ): TargetLocation[] {
   const declarations = parseWod(text);
   for (const declaration of declarations) {
@@ -103,6 +112,9 @@ function resolveWod(
       return htmlUsagesOfName(index, file, declaration.name, read);
     }
     if (contains(declaration.typeRange, offset)) {
+      if (!includeTypes) {
+        return [];
+      }
       const found = findClass(index, declaration.type, file);
       if (!found) {
         return [];
