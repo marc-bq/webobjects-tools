@@ -1,0 +1,8 @@
+Name : WOString {
+	value = product.name;
+}
+
+Price : WOString {
+	value = product.price;
+	numberformat = "#,##0.00 €";
+}

@@ -1,0 +1,32 @@
+{
+    attributes = (
+        {allowsNull = N; name = id; prototypeName = id; }, 
+        {allowsNull = N; columnName = orderID; name = orderID; prototypeName = id; }, 
+        {allowsNull = N; columnName = productID; name = productID; prototypeName = id; }, 
+        {allowsNull = N; columnName = quantity; name = quantity; prototypeName = intNumber; }
+    ); 
+    attributesUsedForLocking = (id, orderID, productID, quantity); 
+    className = "com.example.shop.model.OrderLine"; 
+    classProperties = (order, product, quantity); 
+    externalName = "ORDER_LINE"; 
+    name = OrderLine; 
+    primaryKeyAttributes = (id); 
+    relationships = (
+        {
+            destination = Order; 
+            isMandatory = Y; 
+            isToMany = N; 
+            joinSemantic = EOInnerJoin; 
+            joins = ({destinationAttribute = id; sourceAttribute = orderID; }); 
+            name = order; 
+        }, 
+        {
+            destination = Product; 
+            isMandatory = Y; 
+            isToMany = N; 
+            joinSemantic = EOInnerJoin; 
+            joins = ({destinationAttribute = id; sourceAttribute = productID; }); 
+            name = product; 
+        }
+    ); 
+}

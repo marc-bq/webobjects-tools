@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<wodefinitions>
+	<wo class="ProductCard" wocomponentcontent="false">
+
+		<binding name="product" required="YES"/>
+		<binding name="showPrice" defaults="Boolean"/>
+		<binding name="compact" defaults="YES/NO"/>
+
+		<validation message="&apos;compact&apos; needs &apos;showPrice&apos;">
+			<and>
+				<bound name="compact"/>
+				<unbound name="showPrice"/>
+			</and>
+		</validation>
+	</wo>
+</wodefinitions>

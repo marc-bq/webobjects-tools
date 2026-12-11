@@ -1,0 +1,15 @@
+{
+    attributes = (
+        {allowsNull = Y; columnName = description; name = description; prototypeName = varchar1000; }, 
+        {allowsNull = N; name = id; prototypeName = id; }, 
+        {allowsNull = N; columnName = name; name = name; prototypeName = varchar255; }, 
+        {allowsNull = N; columnName = price; name = price; prototypeName = amount; }, 
+        {allowsNull = N; columnName = stock; name = stock; prototypeName = intNumber; }
+    ); 
+    attributesUsedForLocking = (id, name, price, stock); 
+    className = "com.example.shop.model.Product"; 
+    classProperties = (description, name, price, stock); 
+    externalName = PRODUCT; 
+    name = Product; 
+    primaryKeyAttributes = (id); 
+}

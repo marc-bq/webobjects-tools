@@ -1,0 +1,32 @@
+{
+    attributes = (
+        {allowsNull = N; columnName = customerID; name = customerID; prototypeName = id; }, 
+        {allowsNull = N; name = id; prototypeName = id; }, 
+        {allowsNull = N; columnName = "placed_at"; name = placedAt; prototypeName = dateTime; }, 
+        {allowsNull = N; columnName = status; name = status; prototypeName = varchar50; }
+    ); 
+    attributesUsedForLocking = (customerID, id, status); 
+    className = "com.example.shop.model.Order"; 
+    classProperties = (customer, lines, placedAt, status); 
+    externalName = "SHOP_ORDER"; 
+    name = Order; 
+    primaryKeyAttributes = (id); 
+    relationships = (
+        {
+            destination = Customer; 
+            isMandatory = Y; 
+            isToMany = N; 
+            joinSemantic = EOInnerJoin; 
+            joins = ({destinationAttribute = id; sourceAttribute = customerID; }); 
+            name = customer; 
+        }, 
+        {
+            deleteRule = EODeleteRuleCascade; 
+            destination = OrderLine; 
+            isToMany = Y; 
+            joinSemantic = EOInnerJoin; 
+            joins = ({destinationAttribute = orderID; sourceAttribute = id; }); 
+            name = lines; 
+        }
+    ); 
+}

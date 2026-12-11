@@ -548,9 +548,10 @@
     "compile": "tsc -p ./ && tsc -p ./server",
     "watch": "tsc -watch -p ./",
     "watch:server": "tsc -watch -p ./server",
-    "package": "vsce package --baseContentUrl https://origin.cursor.com/git/marc-b/wolips-vscode.git --baseImagesUrl https://origin.cursor.com/git/marc-b/wolips-vscode.git",
+    "package": "vsce package --readme-path STORE.md --no-rewrite-relative-links",
     "pretest": "npm run compile",
-    "test": "vscode-test"
+    "test": "vscode-test --label tests",
+    "screenshots": "npm run compile && vscode-test --label screenshots"
   },
   "dependencies": {
     "vscode-languageclient": "^9.0.1",

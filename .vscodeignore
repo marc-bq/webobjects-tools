@@ -11,3 +11,6 @@ tsconfig.json
 **/*.vsix
 out/test/**
 node_modules/.bin/**
+examples/**
+STORE.md
+README.md

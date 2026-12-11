@@ -1,0 +1,23 @@
+{
+    attributes = (
+        {allowsNull = N; columnName = email; name = email; prototypeName = varchar255; }, 
+        {allowsNull = N; columnName = "full_name"; name = fullName; prototypeName = varchar255; }, 
+        {allowsNull = N; name = id; prototypeName = id; }
+    ); 
+    attributesUsedForLocking = (email, id); 
+    className = "com.example.shop.model.Customer"; 
+    classProperties = (email, fullName, orders); 
+    externalName = CUSTOMER; 
+    name = Customer; 
+    primaryKeyAttributes = (id); 
+    relationships = (
+        {
+            deleteRule = EODeleteRuleCascade; 
+            destination = Order; 
+            isToMany = Y; 
+            joinSemantic = EOInnerJoin; 
+            joins = ({destinationAttribute = customerID; sourceAttribute = id; }); 
+            name = orders; 
+        }
+    ); 
+}

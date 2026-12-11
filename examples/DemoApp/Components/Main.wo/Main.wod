@@ -1,0 +1,22 @@
+PageTitle : WOString {
+	value = shopName;
+}
+
+IsOpen : WOConditional {
+	condition = isOpen;
+}
+
+Products : WORepetition {
+	list = products;
+	item = currentProduct;
+}
+
+Card : ProductCard {
+	product = currentProduct;
+	showPrice = true;
+}
+
+CartLink : WOHyperlink {
+	action = showCart;
+	string = "View cart";
+}

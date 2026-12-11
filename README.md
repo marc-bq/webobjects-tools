@@ -321,7 +321,8 @@ Scripts:
 - `npm run watch` — rebuild the extension when sources change
 - `npm run watch:server` — rebuild the language server when its sources change
 - `npm test` — compile, then run the VS Code extension tests (`pretest` compiles first)
-- `npm run package` — write `wolips-vscode-0.0.1.vsix`
+- `npm run package` — write `wolips-vscode-0.0.1.vsix`, with `STORE.md` as its store page
+- `npm run screenshots` — retake the store page screenshots in `images/`
 
 `npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 98 tests pass.
 
@@ -334,6 +335,14 @@ xvfb-run -a npm test
 ```
 
 If the test launcher cannot open VS Code, `npm run compile` is the minimum check that the extension and the language server compile.
+
+### Store page and screenshots
+
+`STORE.md` is the user-facing page shown in the Extensions view (and later the Marketplace). This README is for developers and is not packaged. `npm run package` packs `STORE.md` as the extension readme, with the `images/` folder beside it; relative image links are kept, so the Extensions view shows the images from the installed extension.
+
+`npm run screenshots` runs `src/test/screenshots/capture.shot.ts` in a clean, downloaded VS Code 1.105.1 (set `WOLIPS_SCREENSHOT_VSCODE` for another version; Cursor opens on a login screen in a fresh profile). It opens the demo project in `examples/DemoApp/` with a 1600×1000 window, sets up each scene, and captures only the window whose title contains `DemoApp`, with `screencapture -l`. It stops with an error when no such window exists. The images are resized to 1600 pixels wide. macOS only; the terminal needs the Screen Recording permission.
+
+Publishing to the Marketplace or Open VSX needs public image URLs: once the repository is public, add `--baseImagesUrl` with the raw file URL of the repository.
 
 ### Run in the Extension Development Host
 

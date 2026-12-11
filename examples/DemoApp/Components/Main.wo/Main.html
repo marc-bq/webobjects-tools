@@ -1,0 +1,25 @@
+<html>
+<head>
+  <title><webobject name="PageTitle"></webobject></title>
+</head>
+<body>
+  <h1>Welcome, <wo:str value="$customer.fullName" /></h1>
+
+  <webobject name="IsOpen">
+    <p class="banner">The shop is open.</p>
+  </webobject>
+
+  <ul class="products">
+    <webobject name="Products">
+      <li><webobject name="Card"></webobject></li>
+    </webobject>
+  </ul>
+
+  <wo:form action="$search">
+    <wo:textfield value="$searchText" placeholder="Search products" />
+    <wo:submit value="Search" />
+  </wo:form>
+
+  <p><webobject name="CartLink"></webobject></p>
+</body>
+</html>
