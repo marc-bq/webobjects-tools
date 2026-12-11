@@ -1,0 +1,77 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "WOO",
+  "scopeName": "source.woo",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#xml-plist"
+    },
+    {
+      "match": "\"(?:\\\\.|[^\"\\\\])*\"",
+      "name": "string.quoted.double.woo"
+    },
+    {
+      "match": "'(?:\\\\.|[^'\\\\])*'",
+      "name": "string.quoted.single.woo"
+    },
+    {
+      "match": "\\b(?i:YES|NO|TRUE|FALSE)\\b",
+      "name": "constant.language.woo"
+    },
+    {
+      "match": "-?\\d+(?:\\.\\d+)?",
+      "name": "constant.numeric.woo"
+    },
+    {
+      "match": "[A-Za-z_][\\w. ]*(?=\\s*=)",
+      "name": "variable.parameter.key.woo"
+    },
+    {
+      "match": "=",
+      "name": "keyword.operator.assignment.woo"
+    },
+    {
+      "match": "[;{}(),]",
+      "name": "punctuation.separator.woo"
+    },
+    {
+      "match": "[A-Za-z_][\\w.]*",
+      "name": "string.unquoted.woo"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.woo",
+          "begin": "/\\*",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.line.double-slash.woo",
+          "match": "//.*$"
+        }
+      ]
+    },
+    "xml-plist": {
+      "patterns": [
+        {
+          "name": "comment.block.xml.woo",
+          "begin": "<!--",
+          "end": "-->"
+        },
+        {
+          "match": "</?[A-Za-z][\\w:.-]*",
+          "name": "entity.name.tag.woo"
+        },
+        {
+          "match": "/?>",
+          "name": "punctuation.definition.tag.woo"
+        }
+      ]
+    }
+  }
+}

@@ -24,6 +24,8 @@
   ],
   "activationEvents": [
     "onLanguage:wod",
+    "onLanguage:woo",
+    "onLanguage:woapi",
     "onLanguage:html",
     "workspaceContains:**/*.wod",
     "workspaceContains:**/*.wo",
@@ -42,6 +44,28 @@
           ".wod"
         ],
         "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "woo",
+        "aliases": [
+          "WOO",
+          "WebObjects Component Info"
+        ],
+        "extensions": [
+          ".woo"
+        ],
+        "configuration": "./woo-language-configuration.json"
+      },
+      {
+        "id": "woapi",
+        "aliases": [
+          "WO API",
+          "WebObjects API"
+        ],
+        "extensions": [
+          ".api"
+        ],
+        "configuration": "./api-language-configuration.json"
       }
     ],
     "grammars": [
@@ -49,6 +73,23 @@
         "language": "wod",
         "scopeName": "source.wod",
         "path": "./syntaxes/wod.tmLanguage.json"
+      },
+      {
+        "language": "woo",
+        "scopeName": "source.woo",
+        "path": "./syntaxes/woo.tmLanguage.json"
+      },
+      {
+        "language": "woapi",
+        "scopeName": "text.xml.woapi",
+        "path": "./syntaxes/api.tmLanguage.json"
+      },
+      {
+        "scopeName": "text.html.webobjects",
+        "path": "./syntaxes/html-webobjects.injection.tmLanguage.json",
+        "injectTo": [
+          "text.html.basic"
+        ]
       }
     ]
   },
@@ -74,6 +115,8 @@
     "@vscode/test-electron": "^2.4.1",
     "@vscode/vsce": "^3.2.1",
     "mocha": "^10.8.2",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.2.0"
   }
 }

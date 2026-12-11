@@ -5,6 +5,9 @@
   "patterns": [
     {
       "include": "#comments"
+    },
+    {
+      "include": "#declaration"
     }
   ],
   "repository": {
@@ -13,11 +16,190 @@
         {
           "name": "comment.block.wod",
           "begin": "/\\*",
-          "end": "\\*/"
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.begin.wod"
+            }
+          },
+          "end": "\\*/",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.end.wod"
+            }
+          }
         },
         {
           "name": "comment.line.double-slash.wod",
-          "match": "//.*$"
+          "match": "//.*$",
+          "captures": {
+            "0": {
+              "name": "comment.line.double-slash.wod"
+            }
+          }
+        }
+      ]
+    },
+    "declaration": {
+      "begin": "(?:(\")([A-Za-z_][\\w.-]*)(\")|([A-Za-z_][\\w.-]*))\\s*(:)\\s*([A-Za-z_][\\w.]*)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.string.begin.wod"
+        },
+        "2": {
+          "name": "entity.name.function.element.wod"
+        },
+        "3": {
+          "name": "punctuation.definition.string.end.wod"
+        },
+        "4": {
+          "name": "entity.name.function.element.wod"
+        },
+        "5": {
+          "name": "punctuation.separator.declaration.wod"
+        },
+        "6": {
+          "name": "support.class.component.wod"
+        }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.block.end.wod"
+        }
+      },
+      "name": "meta.declaration.wod",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "match": "\\{",
+          "name": "punctuation.definition.block.begin.wod"
+        },
+        {
+          "include": "#binding"
+        }
+      ]
+    },
+    "binding": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "match": "([A-Za-z_][\\w.]*)\\s*(=)",
+          "captures": {
+            "1": {
+              "name": "variable.parameter.binding.wod"
+            },
+            "2": {
+              "name": "keyword.operator.assignment.wod"
+            }
+          }
+        },
+        {
+          "include": "#value"
+        },
+        {
+          "match": ";",
+          "name": "punctuation.terminator.binding.wod"
+        }
+      ]
+    },
+    "value": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "name": "string.quoted.double.wod",
+          "begin": "\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.wod"
+            }
+          },
+          "end": "\"",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.wod"
+            }
+          },
+          "patterns": [
+            {
+              "match": "\\\\.",
+              "name": "constant.character.escape.wod"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.wod",
+          "begin": "'",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.wod"
+            }
+          },
+          "end": "'",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.wod"
+            }
+          },
+          "patterns": [
+            {
+              "match": "\\\\.",
+              "name": "constant.character.escape.wod"
+            }
+          ]
+        },
+        {
+          "match": "\\^[A-Za-z_@][\\w.@]*",
+          "name": "variable.language.parent-binding.wod"
+        },
+        {
+          "match": "\\?[A-Za-z_][\\w.@]*",
+          "name": "variable.language.form-value.wod"
+        },
+        {
+          "match": "~[^;\\s}]+",
+          "name": "meta.expression.ognl.wod"
+        },
+        {
+          "match": "\\b(?i:YES|NO|TRUE|FALSE|NULL|NIL)\\b",
+          "name": "constant.language.boolean.wod"
+        },
+        {
+          "match": "(?<![\\w.])-?(?:0[xX][0-9A-Fa-f]+|\\d+(?:\\.\\d+)?)\\b",
+          "name": "constant.numeric.wod"
+        },
+        {
+          "begin": "\\(",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.array.begin.wod"
+            }
+          },
+          "end": "\\)",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.array.end.wod"
+            }
+          },
+          "name": "meta.array.wod",
+          "patterns": [
+            {
+              "include": "#value"
+            },
+            {
+              "match": ",",
+              "name": "punctuation.separator.array.wod"
+            }
+          ]
+        },
+        {
+          "match": "@?[A-Za-z_][\\w]*(?:\\.(?:@?[A-Za-z_][\\w]*|@[A-Za-z]+))*",
+          "name": "variable.other.keypath.wod"
         }
       ]
     }
