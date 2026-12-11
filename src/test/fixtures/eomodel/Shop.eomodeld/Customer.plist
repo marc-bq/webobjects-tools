@@ -1,0 +1,31 @@
+{
+    attributes = (
+        {allowsNull = N; columnName = email; name = email; prototypeName = varchar255; }, 
+        {allowsNull = N; name = id; prototypeName = id; }, 
+        {
+            allowsNull = Y; 
+            columnName = "full_name"; 
+            name = fullName; 
+            prototypeName = varchar255; 
+            userInfo = {comment = "Shown on invoices"; }; 
+        }
+    ); 
+    attributesUsedForLocking = (email, id); 
+    className = "com.example.shop.Customer"; 
+    classProperties = (email, fullName, orders); 
+    externalName = CUSTOMER; 
+    fetchSpecificationDictionary = {}; 
+    name = Customer; 
+    primaryKeyAttributes = (id); 
+    relationships = (
+        {
+            deleteRule = EODeleteRuleCascade; 
+            destination = Order; 
+            isToMany = Y; 
+            joinSemantic = EOInnerJoin; 
+            joins = ({destinationAttribute = customerID; sourceAttribute = id; }); 
+            name = orders; 
+        }
+    ); 
+    userInfo = {"_EntityModeler" = {generateSource = NO; }; }; 
+}

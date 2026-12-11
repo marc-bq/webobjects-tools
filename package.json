@@ -41,7 +41,10 @@
     "workspaceContains:**/*.wo/**",
     "onDebugResolve:webobjects",
     "onDebugInitialConfigurations",
-    "onDebugDynamicConfigurations:webobjects"
+    "onDebugDynamicConfigurations:webobjects",
+    "onCustomEditor:wolips.eomodelEditor",
+    "onCommand:wolips.openEOModel",
+    "workspaceContains:**/*.eomodeld/index.eomodeld"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -136,6 +139,10 @@
       {
         "command": "wolips.resetComponentLayout",
         "title": "WebObjects: Reset Component Layout"
+      },
+      {
+        "command": "wolips.openEOModel",
+        "title": "WebObjects: Open EOModel"
       }
     ],
     "configuration": {
@@ -229,6 +236,11 @@
         {
           "command": "wolips.openComponent",
           "when": "resourceExtname == .wod || resourceExtname == .html || resourceExtname == .htm || resourceExtname == .java || resourceFilename =~ /\\.wo$/",
+          "group": "navigation"
+        },
+        {
+          "command": "wolips.openEOModel",
+          "when": "explorerResourceIsFolder && resourceExtname == .eomodeld",
           "group": "navigation"
         }
       ],
@@ -374,6 +386,18 @@
             }
           }
         ]
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "wolips.eomodelEditor",
+        "displayName": "EOModel Editor",
+        "selector": [
+          {
+            "filenamePattern": "**/*.eomodeld/index.eomodeld"
+          }
+        ],
+        "priority": "default"
       }
     ]
   },

@@ -1,0 +1,10 @@
+{
+    EOModelVersion = "2.1"; 
+    adaptorName = JDBC; 
+    connectionDictionary = {URL = "jdbc:h2:mem:shop"; driver = ""; password = ""; username = sa; }; 
+    entities = (
+        {className = "com.example.shop.Customer"; name = Customer; }, 
+        {className = "com.example.shop.Order"; name = Order; }
+    ); 
+    internalInfo = {"_javaClientClassPackageName" = "com.example.shop.client"; }; 
+}

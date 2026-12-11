@@ -1,0 +1,24 @@
+{
+    attributes = (
+        {allowsNull = N; columnName = customerID; name = customerID; prototypeName = id; }, 
+        {allowsNull = N; name = id; prototypeName = id; }, 
+        {allowsNull = N; columnName = total; name = total; prototypeName = amount; }
+    ); 
+    attributesUsedForLocking = (customerID, id); 
+    className = "com.example.shop.Order"; 
+    classProperties = (customer, total); 
+    externalName = "SHOP_ORDER"; 
+    fetchSpecificationDictionary = {}; 
+    name = Order; 
+    primaryKeyAttributes = (id); 
+    relationships = (
+        {
+            destination = Customer; 
+            isMandatory = Y; 
+            isToMany = N; 
+            joinSemantic = EOInnerJoin; 
+            joins = ({destinationAttribute = id; sourceAttribute = customerID; }); 
+            name = customer; 
+        }
+    ); 
+}

@@ -1,0 +1,181 @@
+import * as fs from "fs";
+import * as path from "path";
+import * as vscode from "vscode";
+import { ATTRIBUTE_FIELDS, ENTITY_FIELDS, EOModel, RELATIONSHIP_FIELDS } from "./model";
+
+export const EOMODEL_VIEW_TYPE = "wolips.eomodelEditor";
+
+/** Operations the webview may ask for, with the model method each one calls. */
+const OPERATIONS = new Set([
+  "addEntity",
+  "removeEntity",
+  "renameEntity",
+  "setEntityField",
+  "addAttribute",
+  "updateAttribute",
+  "setAttributeFlag",
+  "renameAttribute",
+  "removeAttribute",
+  "addRelationship",
+  "updateRelationship",
+  "setRelationshipClassProperty",
+  "renameRelationship",
+  "removeRelationship",
+]);
+
+export function registerEOModelEditor(context: vscode.ExtensionContext): void {
+  const provider: vscode.CustomReadonlyEditorProvider = {
+    openCustomDocument(uri) {
+      return { uri, dispose: () => undefined };
+    },
+    resolveCustomEditor(document, panel) {
+      attachEditor(context, path.dirname(document.uri.fsPath), panel);
+    },
+  };
+  context.subscriptions.push(
+    vscode.window.registerCustomEditorProvider(EOMODEL_VIEW_TYPE, provider, {
+      webviewOptions: { retainContextWhenHidden: true },
+      supportsMultipleEditorsPerDocument: false,
+    }),
+    vscode.commands.registerCommand("wolips.openEOModel", async (uri?: vscode.Uri) => {
+      const dir = await modelDirFor(uri);
+      if (!dir) {
+        return;
+      }
+      await vscode.commands.executeCommand("vscode.openWith", vscode.Uri.file(path.join(dir, "index.eomodeld")), EOMODEL_VIEW_TYPE);
+    }),
+  );
+}
+
+/** The .eomodeld directory of a resource, or one picked from the workspace. */
+export async function modelDirFor(uri?: vscode.Uri): Promise<string | undefined> {
+  const from = uri?.fsPath ?? vscode.window.activeTextEditor?.document.uri.fsPath;
+  if (from) {
+    const parts = from.split(path.sep);
+    const at = parts.findIndex((part) => part.endsWith(".eomodeld"));
+    if (at >= 0) {
+      return parts.slice(0, at + 1).join(path.sep);
+    }
+  }
+  const found = await vscode.workspace.findFiles("**/*.eomodeld/index.eomodeld", "**/{node_modules,target,build,.git}/**");
+  if (found.length === 0) {
+    void vscode.window.showInformationMessage("No .eomodeld model found in the workspace.");
+    return undefined;
+  }
+  if (found.length === 1) {
+    return path.dirname(found[0].fsPath);
+  }
+  const picked = await vscode.window.showQuickPick(
+    found.map((item) => ({ label: path.basename(path.dirname(item.fsPath)), description: vscode.workspace.asRelativePath(item), dir: path.dirname(item.fsPath) })),
+    { placeHolder: "EOModel to open" },
+  );
+  return picked?.dir;
+}
+
+function attachEditor(context: vscode.ExtensionContext, dir: string, panel: vscode.WebviewPanel): void {
+  let model: EOModel;
+  try {
+    model = EOModel.load(dir);
+  } catch (error) {
+    panel.webview.html = `<p>Could not read ${escapeHtml(dir)}: ${escapeHtml(String((error as Error).message))}</p>`;
+    return;
+  }
+  const media = vscode.Uri.joinPath(context.extensionUri, "media");
+  panel.webview.options = { enableScripts: true, localResourceRoots: [media] };
+  panel.webview.html = html(panel.webview, media);
+  panel.title = `${model.name} (EOModel)`;
+
+  const post = (extra: Record<string, unknown> = {}): void => {
+    void panel.webview.postMessage({
+      type: "state",
+      view: model.view(),
+      fields: { entity: ENTITY_FIELDS, attribute: ATTRIBUTE_FIELDS, relationship: RELATIONSHIP_FIELDS },
+      ...extra,
+    });
+  };
+
+  panel.webview.onDidReceiveMessage(async (message: { type: string; op?: string; args?: unknown[] }) => {
+    try {
+      switch (message.type) {
+        case "ready":
+          post();
+          break;
+        case "op": {
+          if (!message.op || !OPERATIONS.has(message.op)) {
+            throw new Error(`Unknown operation ${message.op}`);
+          }
+          const method = (model as unknown as Record<string, (...args: unknown[]) => void>)[message.op];
+          method.apply(model, message.args ?? []);
+          post();
+          break;
+        }
+        case "save": {
+          const written = model.save();
+          post({ notice: written.length === 0 ? "Nothing to save." : `Saved ${written.length} file${written.length === 1 ? "" : "s"}.` });
+          break;
+        }
+        case "revert":
+          model = EOModel.load(dir);
+          post({ notice: "Reloaded from disk." });
+          break;
+        case "openFile": {
+          const file = message.args?.[0];
+          if (typeof file === "string" && fs.existsSync(path.join(dir, file))) {
+            await vscode.window.showTextDocument(vscode.Uri.file(path.join(dir, file)), { viewColumn: vscode.ViewColumn.Beside });
+          }
+          break;
+        }
+      }
+    } catch (error) {
+      void panel.webview.postMessage({ type: "error", message: String((error as Error).message) });
+      post();
+    }
+  });
+
+  panel.onDidChangeViewState(() => {
+    // Pick up edits made in text editors while the model has no unsaved changes here.
+    if (panel.visible && !model.dirty) {
+      try {
+        model = EOModel.load(dir);
+        post();
+      } catch {
+        // Keep the last good state while a file is being edited.
+      }
+    }
+  });
+
+  panel.onDidDispose(async () => {
+    if (!model.dirty) {
+      return;
+    }
+    const save = "Save";
+    const choice = await vscode.window.showWarningMessage(`Save changes to ${model.name}.eomodeld?`, save, "Discard");
+    if (choice === save) {
+      model.save();
+    }
+  });
+}
+
+function html(webview: vscode.Webview, media: vscode.Uri): string {
+  const nonce = Array.from({ length: 24 }, () => Math.floor(Math.random() * 36).toString(36)).join("");
+  const script = webview.asWebviewUri(vscode.Uri.joinPath(media, "eomodel.js"));
+  const style = webview.asWebviewUri(vscode.Uri.joinPath(media, "eomodel.css"));
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="${style}">
+<title>EOModel</title>
+</head>
+<body>
+<div id="app"></div>
+<script nonce="${nonce}" src="${script}"></script>
+</body>
+</html>`;
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
+}

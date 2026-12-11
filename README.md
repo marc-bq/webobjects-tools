@@ -32,7 +32,7 @@ MVP phases 0 through 3 are on `main`. HEAD at the time this README was written i
 | 2 | Ctrl-click / Cmd-click navigation among HTML, `.wod`, and Java, plus reverse usages | `fd21ef8` |
 | 3 | Configurable split layout of real editor groups for a component | `fa1a855` |
 
-Phases 4 and 5 are done: completion and diagnostics, and Maven-first launch and debug. Still to do are the visual EOModel editor, and the remaining WOLips parity work.
+Phases 4 to 6 are done: completion and diagnostics, Maven-first launch and debug, and the visual EOModel editor. Still to do is and the remaining WOLips parity work.
 
 ### What already works
 
@@ -140,6 +140,18 @@ Launch and debug (debug type `webobjects`) runs a built `.woa` bundle through De
 
 The configuration this produces was checked by running the real `wotaskd.woa` bundle on Java 17: it starts Wonder and takes the requested port once the default `--add-exports` option is present.
 
+EOModel editor:
+
+- Opening `index.eomodeld` inside an `.eomodeld` folder opens the visual editor. **WebObjects: Open EOModel** (also on `.eomodeld` folders in the Explorer) does the same, and asks which model when there are several.
+- **Entities** tab: the entity list, entity fields (`className`, `externalName`, `parent`, and others), and tables of attributes and relationships. Attributes edit their column, prototype, external type, value class, width, null flag, primary key, locking, and class property flags. Relationships edit destination, to-many, mandatory, delete rule, joins (`source=destination` pairs), flattened definition, and class property.
+- **Diagram** tab: one box per entity with its attributes (primary keys marked, non-class properties dimmed) and a line per relationship, thicker for to-many. Clicking a box opens the entity.
+- Renames follow through: an entity rename renames its `.plist` and `.fspec`, the index entry, relationship destinations, and `parent` references; an attribute rename updates class properties, locking and primary key lists, and joins on both sides; a relationship rename updates class properties.
+- **Save** writes only the files that changed. **Revert** reloads from disk. Closing the editor with unsaved changes asks whether to save. **Open plist** shows the entity's file beside the editor.
+
+Saving keeps the original files: both old-style (OpenStep) and XML property lists are read, and each file is written back in its own format. OpenStep files are patched in place: entries and elements that did not change keep their exact bytes, and only edited values are rewritten, in the EOModeler layout (4-space indents, `; ` after entries, quotes around anything other than letters and digits). New keys go in alphabetical position when the file's keys are sorted. Keys the editor does not show (`userInfo`, `fetchSpecificationDictionary`, `internalInfo`, `connectionDictionary`, and any others) are never dropped.
+
+This was checked against the 34 models of the Wonder sources: all 209 entity and index files come back byte for byte when nothing changes, and 1,045 random edits (changed values, removed keys, added keys, added and removed rows) all parse back to the edited model.
+
 Sample files for a visual check are in `examples/`: `examples/Main.wo/` (`Main.html`, `Main.wod`, `Main.woo`, `Main.api`) and `examples/Inline.html`.
 
 ## Decisions
@@ -189,6 +201,13 @@ Launch modules:
 - `src/launch/woa.ts` — finds `.woa` bundles, reads their class path files, and builds Debugger for Java configurations
 - `src/launch/register.ts` — the `webobjects` debug configuration provider
 
+EOModel modules:
+
+- `src/eomodel/plist.ts` — OpenStep and XML property lists, with in-place patching of OpenStep files
+- `src/eomodel/model.ts` — `.eomodeld` loading, edits with rename cascades, and saving
+- `src/eomodel/editor.ts` — the custom editor and the **Open EOModel** command
+- `media/eomodel.js`, `media/eomodel.css` — the editor webview
+
 Layout modules:
 
 - `files.ts` — locate the HTML, `.wod`, Java, `.woo`, and `.api` files of a component
@@ -227,7 +246,7 @@ Scripts:
 - `npm test` — compile, then run the VS Code extension tests (`pretest` compiles first)
 - `npm run package` — write `wolips-vscode-0.0.1.vsix`
 
-`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 63 tests pass.
+`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 76 tests pass.
 
 Downloaded VS Code 1.150 and later name their binary `Code` instead of `Electron`, and `@vscode/test-cli` 0.0.10 cannot start them. That is why the tests use Cursor.
 
@@ -282,6 +301,6 @@ Do these in order.
 
 1. **Phase 4 — completion and diagnostics.** Done. The analysis lives in the extension with the component index; moving it into the language server means moving the index and parsers too.
 2. **Phase 5 — launch and debug.** Done for Maven and Ant bundles, launch and attach.
-3. **Phase 6 — EOModel.** Read `.eomodeld` directories, including old-style and XML property lists. Provide a visual editor for entities, attributes, and relationships, and save without dropping unknown keys or changing the original format. A model diagram can follow the first editor.
+3. **Phase 6 — EOModel.** Done: reading old-style and XML models, the visual editor, format-preserving saves, and a first model diagram.
 
 After that, parity work can add the visual `.api` editor, component wizards, EOGenerator, renames, builds from the extension, and deployment through scripts the project already has.
