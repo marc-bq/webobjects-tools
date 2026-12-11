@@ -5,6 +5,7 @@ import { positionAt, OffsetRange } from "./text";
 import { resolveDefinition, TargetLocation } from "./resolve";
 import { findBindingUsages, usageCounts } from "./usages";
 import { registerSyncScroll } from "./syncScroll";
+import { refreshDiagnostics, registerDiagnostics } from "./diagnosticsProvider";
 import { completeBindingKey, completeElementType, completeKeyPath } from "./completion";
 
 let index: WorkspaceIndex | undefined;
@@ -16,6 +17,7 @@ export function registerNavigation(context: vscode.ExtensionContext): void {
     index = undefined;
     building = undefined;
     lensEmitter.fire();
+    refreshDiagnostics();
   };
   void ensureIndex();
 
@@ -26,6 +28,7 @@ export function registerNavigation(context: vscode.ExtensionContext): void {
   watcher.onDidDelete(refresh);
   context.subscriptions.push(vscode.workspace.onDidSaveTextDocument(refresh));
   registerSyncScroll(context);
+  registerDiagnostics(context);
 
   const provider: vscode.DefinitionProvider = {
     provideDefinition(document, position) {

@@ -32,7 +32,7 @@ MVP phases 0 through 3 are on `main`. HEAD at the time this README was written i
 | 2 | Ctrl-click / Cmd-click navigation among HTML, `.wod`, and Java, plus reverse usages | `fd21ef8` |
 | 3 | Configurable split layout of real editor groups for a component | `fa1a855` |
 
-Phase 4 has started: completion of key paths, element types, and binding keys is done. Still to do are diagnostics, Maven-first launch and debug, the visual EOModel editor, and the remaining WOLips parity work.
+Phase 4 is done: completion of key paths, element types, and binding keys, and diagnostics. Still to do are Maven-first launch and debug, the visual EOModel editor, and the remaining WOLips parity work.
 
 ### What already works
 
@@ -86,7 +86,23 @@ Binding key completion:
 - Binding keys come from, in order: a workspace `.api` file named after the element (the nearest one when several exist), the built-in WebObjects 5.4 definitions in `src/navigation/elements.ts`, and the fields and one-argument setters of a workspace component class.
 - `.api` files name their element by file name. Their `class` attribute is ignored when a file name exists, because Wonder `.api` files often carry stale values such as `Main.java`.
 
+Diagnostics (setting `wolips.diagnostics`, on by default) appear in the Problems panel with source `WOLips` for open HTML and `.wod` files:
+
+| Code | Severity | When |
+| --- | --- | --- |
+| `missing-declaration` | Error | A `<webobject name>` has no declaration in the component's `.wod`. |
+| `duplicate-declaration` | Error | A `.wod` declares the same name twice. |
+| `unused-declaration` | Warning | A `.wod` declaration is not used by any HTML of the component. |
+| `invalid-bindings` | Warning | A declaration or `<wo:...>` tag misses a required binding or breaks a validation of its definition (`.api` `<validation>` rules and the built-in one-of rules, such as `WOHyperlink` needing `action`, `href`, `pageName`, or another target). |
+| `unknown-key` | Warning | A key path segment is not answered by the class it is read from. |
+
+Unknown keys are reported only when every class on the way is known: workspace classes, or a chain that ends in `Object`, `WOComponent`, `ERXComponent`, `ERXNonSynchronizingComponent`, or `ERXStatelessComponent`, whose readable keys are listed in `src/navigation/diagnostics.ts`. Checking stops silently at a superclass or member type outside the workspace, at collections (`List<...>`, arrays, `NSArray`, `NSDictionary`, `Map`), at `@` operators, and at parent bindings. Namespaced inline attributes such as `loc:value` count as binding `value`. Problems are recomputed while typing and whenever the workspace index is rebuilt (on save and on file changes).
+
+A run over the 87 components of the Wonder sample applications reports only four unused declarations, all real.
+
 Known completion limits: Java changes reach completion when the file is saved, because the index is rebuilt on save; keys inherited from `WOComponent` or Wonder classes (`session`, `application`) appear only when their sources are in the workspace; `@` operators such as `@count` are not offered; `.api` files inside framework jars are not read, so Wonder elements get binding keys only when their sources (or `.api` files) are in the workspace.
+
+Inline HTML values follow Wonder: a value without `$` or `[...]` is a literal, so `filename="btn_del.png"` is not a key path. Helper and flag suffixes such as `$name|reverse` and `$name // VALID` end the key path.
 
 Known navigation limits: nested key paths stop when the intermediate type is not a workspace class; parent bindings (`^name`) and quoted literals do not navigate to Java; framework element classes navigate only when their `.java` source is in the workspace.
 
@@ -143,6 +159,7 @@ Navigation modules:
 - `completion.ts` — completion of key paths, element types, and binding keys
 - `elements.ts` — built-in WebObjects element definitions, `.api` parsing, and binding validations
 - `elementLookup.ts` — finds the definition of an element type and lists element names
+- `diagnostics.ts` — problems in HTML and `.wod` files; `diagnosticsProvider.ts` publishes them
 
 Layout modules:
 
@@ -182,7 +199,7 @@ Scripts:
 - `npm test` — compile, then run the VS Code extension tests (`pretest` compiles first)
 - `npm run package` — write `wolips-vscode-0.0.1.vsix`
 
-`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 47 tests pass.
+`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 56 tests pass.
 
 Downloaded VS Code 1.150 and later name their binary `Code` instead of `Electron`, and `@vscode/test-cli` 0.0.10 cannot start them. That is why the tests use Cursor.
 
@@ -235,7 +252,7 @@ MIT. See [LICENSE](LICENSE).
 
 Do these in order.
 
-1. **Phase 4 — completion and diagnostics.** Completion of key paths, element types, and binding keys is done. Add diagnostics for a `<webobject>` without a declaration, a declaration without a `<webobject>`, a missing required binding, and a key path that does not resolve. Include Wonder inline binding styles. System element definitions are written in `src/navigation/elements.ts`; workspace `.api` files override them. Moving this analysis into the language server means moving the component index and parsers with it.
+1. **Phase 4 — completion and diagnostics.** Done. The analysis lives in the extension with the component index; moving it into the language server means moving the index and parsers too.
 2. **Phase 5 — launch and debug.** Add a `webobjects` launch type that prepares the process and delegates the session to Debugger for Java. Detect Maven layout first (`target/*.woa`, classpath, working directory, `-WOPort`, and configurable JVM options such as `--add-exports`). Breakpoints stay on the Java sources. Attach to an existing JDWP port after launch works.
 3. **Phase 6 — EOModel.** Read `.eomodeld` directories, including old-style and XML property lists. Provide a visual editor for entities, attributes, and relationships, and save without dropping unknown keys or changing the original format. A model diagram can follow the first editor.
 

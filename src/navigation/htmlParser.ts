@@ -110,11 +110,11 @@ function bindingFromValue(
   } else if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
     path = trimmed.slice(1, -1).trim();
     pathStart += trimmed.indexOf(path);
-  } else if (isWo && /^[A-Za-z_][\w.]*$/.test(trimmed) && trimmed.includes(".")) {
-    path = trimmed;
   } else {
     return undefined;
   }
+  // Wonder helpers and flags follow the key path: "$name|reverse", "$name // VALID".
+  path = /^[\^@]?[\w.@]*/.exec(path)?.[0] ?? "";
   if (!path || CONSTANTS.has(path.toLowerCase()) || /^-?\d+(\.\d+)?$/.test(path)) {
     return undefined;
   }
