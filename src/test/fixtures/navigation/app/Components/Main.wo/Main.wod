@@ -1,0 +1,41 @@
+// Navigation fixture.
+
+PageTitle : WOString {
+	value = "WOLips";
+	escapeHTML = NO;
+}
+
+Greeting : WOString {
+	value = greeting;
+	valueWhenEmpty = "Guest";
+}
+
+ShowDetails : WOConditional {
+	condition = showDetails;
+	negate = YES;
+}
+
+ItemList : WORepetition {
+	list = items;
+	item = currentItem;
+	index = currentIndex;
+	count = 12;
+}
+
+DetailsLink : WOHyperlink {
+	action = showDetails;
+	string = 'Details';
+	title = ^parentTitle;
+}
+
+PersonBlock : PersonCard {
+	title = user.name;
+}
+
+Inherited : WOString {
+	value = sessionStyle;
+}
+
+Nested : WOString {
+	value = user.name;
+}

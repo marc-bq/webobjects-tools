@@ -27,6 +27,10 @@
     "onLanguage:woo",
     "onLanguage:woapi",
     "onLanguage:html",
+    "onLanguage:java",
+    "onCommand:wolips.showBindingUsages",
+    "onCommand:wolips.goToTemplate",
+    "onCommand:wolips.goToJava",
     "workspaceContains:**/*.wod",
     "workspaceContains:**/*.wo",
     "workspaceContains:**/*.wo/**"
@@ -90,6 +94,59 @@
         "injectTo": [
           "text.html.basic"
         ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "wolips.showBindingUsages",
+        "title": "WebObjects: Show HTML and WOD Usages"
+      },
+      {
+        "command": "wolips.goToTemplate",
+        "title": "WebObjects: Go to Component Template"
+      },
+      {
+        "command": "wolips.goToJava",
+        "title": "WebObjects: Go to Component Java"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "wolips.showBindingUsages",
+          "when": "editorLangId == java",
+          "group": "navigation"
+        },
+        {
+          "command": "wolips.goToTemplate",
+          "when": "editorLangId == java",
+          "group": "navigation"
+        },
+        {
+          "command": "wolips.goToJava",
+          "when": "editorLangId == wod || editorLangId == html",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "wolips.showBindingUsages",
+          "when": "editorLangId == java"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "wolips.goToTemplate",
+        "key": "ctrl+alt+1",
+        "mac": "cmd+alt+1",
+        "when": "editorLangId == java"
+      },
+      {
+        "command": "wolips.goToJava",
+        "key": "ctrl+alt+2",
+        "mac": "cmd+alt+2",
+        "when": "editorLangId == wod || editorLangId == html"
       }
     ]
   },

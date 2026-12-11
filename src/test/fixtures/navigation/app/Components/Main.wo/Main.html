@@ -1,0 +1,22 @@
+<html>
+<body>
+  <h1><webobject name="PageTitle"></webobject></h1>
+  <webobject name=Greeting></webobject>
+  <WEBOBJECT NAME="ShowDetails">
+    <webobject name="ItemList">
+      <webobject name="DetailsLink">Details</webobject>
+    </webobject>
+  </WEBOBJECT>
+  <wo:WOString value="$sessionName" escapeHTML="$false" />
+  <wo:str value="$greeting" />
+  <wo:if condition="$showDetails">
+    <wo:loop list="$items" item="$currentItem">
+      <span class="$rowClass">row</span>
+      <wo:PersonCard title="$user.name" />
+    </wo:loop>
+  </wo:if>
+  <wo:MyComponent title="$pageTitle" parentName="^parentTitle" />
+  <p><webobject name="Inherited"></webobject></p>
+  <div class="plain">ordinary html stays html</div>
+</body>
+</html>
