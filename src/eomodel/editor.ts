@@ -1,6 +1,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
+import { generateModel, optionsForModel, writeGenerated } from "./eogenerator";
 import { ATTRIBUTE_FIELDS, ENTITY_FIELDS, EOModel, RELATIONSHIP_FIELDS } from "./model";
 
 export const EOMODEL_VIEW_TYPE = "wolips.eomodelEditor";
@@ -36,6 +37,12 @@ export function registerEOModelEditor(context: vscode.ExtensionContext): void {
     vscode.window.registerCustomEditorProvider(EOMODEL_VIEW_TYPE, provider, {
       webviewOptions: { retainContextWhenHidden: true },
       supportsMultipleEditorsPerDocument: false,
+    }),
+    vscode.commands.registerCommand("wolips.generateEOClasses", async (uri?: vscode.Uri) => {
+      const dir = await modelDirFor(uri);
+      if (dir) {
+        await generateClasses(dir);
+      }
     }),
     vscode.commands.registerCommand("wolips.openEOModel", async (uri?: vscode.Uri) => {
       const dir = await modelDirFor(uri);
@@ -114,6 +121,13 @@ function attachEditor(context: vscode.ExtensionContext, dir: string, panel: vsco
           post({ notice: written.length === 0 ? "Nothing to save." : `Saved ${written.length} file${written.length === 1 ? "" : "s"}.` });
           break;
         }
+        case "generate":
+          if (model.dirty) {
+            model.save();
+          }
+          await generateClasses(dir);
+          post();
+          break;
         case "revert":
           model = EOModel.load(dir);
           post({ notice: "Reloaded from disk." });
@@ -154,6 +168,38 @@ function attachEditor(context: vscode.ExtensionContext, dir: string, panel: vsco
       model.save();
     }
   });
+}
+
+/** Runs EOGenerator for a model with the .eogen settings or the wolips.eogenerator settings. */
+export async function generateClasses(dir: string): Promise<void> {
+  const settings = vscode.workspace.getConfiguration("wolips.eogenerator", vscode.Uri.file(dir));
+  try {
+    const model = EOModel.load(dir);
+    const options = optionsForModel(dir, {
+      superclass: settings.get<string>("superclass") || "er.extensions.eof.ERXGenericRecord",
+      style: settings.get<string>("style") === "plain" ? "plain" : "wonder",
+    });
+    // Prototypes and destination entities may live in other models of the workspace.
+    const found = await vscode.workspace.findFiles("**/*.eomodeld/index.eomodeld", "**/{node_modules,target,build,.git}/**");
+    const otherDirs = new Set([...options.refModels, ...found.map((item) => path.dirname(item.fsPath))]);
+    otherDirs.delete(dir);
+    const others: EOModel[] = [];
+    for (const other of otherDirs) {
+      try {
+        others.push(EOModel.load(other));
+      } catch {
+        // Skip models that do not load.
+      }
+    }
+    const files = generateModel(model, options, others);
+    const written = writeGenerated(files);
+    const created = written.filter((item) => !path.basename(item.file).startsWith("_")).length;
+    void vscode.window.showInformationMessage(
+      `${model.name}: ${files.filter((item) => path.basename(item.file).startsWith("_")).length} entity classes generated, ${written.length - created} updated, ${created} subclasses created in ${vscode.workspace.asRelativePath(options.destination)}.`,
+    );
+  } catch (error) {
+    void vscode.window.showErrorMessage(`EOGenerator: ${String((error as Error).message)}`);
+  }
 }
 
 function html(webview: vscode.Webview, media: vscode.Uri): string {

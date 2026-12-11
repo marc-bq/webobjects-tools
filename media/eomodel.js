@@ -106,6 +106,7 @@
           el("button", { class: tab === "diagram" ? "active" : "", onclick: function () { tab = "diagram"; remember(); render(); } }, ["Diagram"]),
         ]),
         el("span", { class: "actions" }, [
+          el("button", { title: "Save the model, then write the _Entity.java and missing Entity.java classes", onclick: function () { vscode.postMessage({ type: "generate" }); } }, ["Generate classes"]),
           el("button", { class: "primary", disabled: !state.dirty, onclick: function () { vscode.postMessage({ type: "save" }); } }, ["Save"]),
           el("button", { disabled: !state.dirty, onclick: function () { vscode.postMessage({ type: "revert" }); } }, ["Revert"]),
         ]),

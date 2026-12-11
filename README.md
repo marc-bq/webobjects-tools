@@ -148,6 +148,16 @@ EOModel editor:
 - Renames follow through: an entity rename renames its `.plist` and `.fspec`, the index entry, relationship destinations, and `parent` references; an attribute rename updates class properties, locking and primary key lists, and joins on both sides; a relationship rename updates class properties.
 - **Save** writes only the files that changed. **Revert** reloads from disk. Closing the editor with unsaved changes asks whether to save. **Open plist** shows the entity's file beside the editor.
 
+EOGenerator:
+
+- **WebObjects: Generate EO Classes** (also on `.eomodeld` folders in the Explorer, and **Generate classes** in the EOModel editor, which saves the model first) writes one `_Entity.java` per entity that has its own class, and an `Entity.java` subclass only when it does not exist yet. `_Entity.java` is rewritten only when its content changes; subclasses are never overwritten. Entities with class `EOGenericRecord` and prototype entities are skipped.
+- Destinations come from the model's `.eogen` file when there is one (`-destination`, `-subclassDestination`, `-packagedirs`, `-refmodel`, relative to the project folder), else the project's `src/main/java` or `Sources` folder, in package folders.
+- Generated classes hold `ENTITY_NAME`, `ERXKey` constants (style `wonder`) and `*_KEY` strings for class-property attributes and relationships, typed accessors, `set…Relationship` and `addTo…`/`removeFrom…` methods that update inverse relationships, `localInstanceIn`, `create…` with the mandatory attributes and to-one relationships as parameters, and `fetch…` helpers.
+- Java types come from each attribute's value class and type, through its prototype: prototype entities (`EOPrototypes`, `EOJDBCPrototypes`, and the like) in any model of the workspace, else common ERPrototypes names (`id`, `boolean`, `amount`, `dateTime`, `varchar…`, and others). Relationship types come from the destination entity's class in any model of the workspace.
+- Settings: `wolips.eogenerator.superclass` (default `er.extensions.eof.ERXGenericRecord`, used when the entity has no parent entity) and `wolips.eogenerator.style` (`wonder`, or `plain` for String keys only).
+
+The templates are written for this extension. Classes generated for the SecretPal and ERXTest models of the Wonder sources compile with `javac` against the WebObjects and Wonder jars, and their key types match the ones Wonder's own templates produced.
+
 Saving keeps the original files: both old-style (OpenStep) and XML property lists are read, and each file is written back in its own format. OpenStep files are patched in place: entries and elements that did not change keep their exact bytes, and only edited values are rewritten, in the EOModeler layout (4-space indents, `; ` after entries, quotes around anything other than letters and digits). New keys go in alphabetical position when the file's keys are sorted. Keys the editor does not show (`userInfo`, `fetchSpecificationDictionary`, `internalInfo`, `connectionDictionary`, and any others) are never dropped.
 
 This was checked against the 34 models of the Wonder sources: all 209 entity and index files come back byte for byte when nothing changes, and 1,045 random edits (changed values, removed keys, added keys, added and removed rows) all parse back to the edited model.
@@ -235,7 +245,8 @@ EOModel modules:
 
 - `src/eomodel/plist.ts` — OpenStep and XML property lists, with in-place patching of OpenStep files
 - `src/eomodel/model.ts` — `.eomodeld` loading, edits with rename cascades, and saving
-- `src/eomodel/editor.ts` — the custom editor and the **Open EOModel** command
+- `src/eomodel/editor.ts` — the custom editor and the **Open EOModel** and **Generate EO Classes** commands
+- `src/eomodel/eogenerator.ts` — `.eogen` options, prototype types, and the generated Java classes
 - `media/eomodel.js`, `media/eomodel.css` — the editor webview
 
 Wizard modules:
@@ -291,7 +302,7 @@ Scripts:
 - `npm test` — compile, then run the VS Code extension tests (`pretest` compiles first)
 - `npm run package` — write `wolips-vscode-0.0.1.vsix`
 
-`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 88 tests pass.
+`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 93 tests pass.
 
 Downloaded VS Code 1.150 and later name their binary `Code` instead of `Electron`, and `@vscode/test-cli` 0.0.10 cannot start them. That is why the tests use Cursor.
 
@@ -348,4 +359,4 @@ Do these in order.
 2. **Phase 5 — launch and debug.** Done for Maven and Ant bundles, launch and attach.
 3. **Phase 6 — EOModel.** Done: reading old-style and XML models, the visual editor, format-preserving saves, and a first model diagram.
 
-After that, parity work: the component wizard, renames, builds from the extension, and deployment through the project's scripts are done; still to do are the visual `.api` editor and EOGenerator.
+After that, parity work: the component wizard, renames, builds from the extension, and deployment through the project's scripts are done; EOGenerator is done too; still to do is the visual `.api` editor.

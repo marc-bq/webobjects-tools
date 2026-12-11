@@ -49,7 +49,8 @@
     "onCommand:wolips.renameComponent",
     "onCommand:wolips.build",
     "onCommand:wolips.deploy",
-    "onCommand:workbench.action.tasks.runTask"
+    "onCommand:workbench.action.tasks.runTask",
+    "onCommand:wolips.generateEOClasses"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -164,6 +165,10 @@
       {
         "command": "wolips.deploy",
         "title": "WebObjects: Deploy"
+      },
+      {
+        "command": "wolips.generateEOClasses",
+        "title": "WebObjects: Generate EO Classes"
       }
     ],
     "configuration": {
@@ -257,6 +262,22 @@
             ]
           },
           "description": "Deploy commands offered by WebObjects: Deploy and as webobjects tasks, before the deploy* scripts found in project folders and their scripts/, bin/, deploy/, deployment/, and tools/ folders."
+        },
+        "wolips.eogenerator.superclass": {
+          "type": "string",
+          "default": "er.extensions.eof.ERXGenericRecord",
+          "description": "Superclass of generated _Entity classes whose entity has no parent entity.",
+          "scope": "resource"
+        },
+        "wolips.eogenerator.style": {
+          "type": "string",
+          "enum": [
+            "wonder",
+            "plain"
+          ],
+          "default": "wonder",
+          "description": "wonder adds ERXKey constants (needs Project Wonder); plain uses only String key constants.",
+          "scope": "resource"
         }
       }
     },
@@ -308,6 +329,11 @@
           "command": "wolips.renameComponent",
           "when": "resourceFilename =~ /\\.wo$/ || resourceExtname == .wod || resourceExtname == .html",
           "group": "7_modification"
+        },
+        {
+          "command": "wolips.generateEOClasses",
+          "when": "explorerResourceIsFolder && resourceExtname == .eomodeld",
+          "group": "navigation"
         }
       ],
       "commandPalette": [
