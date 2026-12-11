@@ -1,56 +1,167 @@
 # WOLips for VS Code
 
-Extensió de VS Code per editar aplicacions WebObjects amb el flux de treball diari de WOLips: components, plantilles i, més endavant, depuració i models de dades.
+VS Code and Cursor extension that aims for WOLips-class WebObjects tooling. It supports Wonder inline bindings and classic `.wod` declarations, and it treats Maven projects as the first build layout.
 
-VS Code extension for editing WebObjects applications with the daily workflow of WOLips: components, templates, and later debugging and data models.
+The daily workflow this MVP covers is the same one WOLips provides in Eclipse: highlight component files, jump between HTML, `.wod`, and Java, and open the component files together in real editors.
 
-## Objectius / Goals
+## Repository
 
-- Donar suport tant als bindings clàssics de fitxers `.wod` com als bindings inline de Wonder (`<webobject>` i etiquetes `<wo:...>`).
-- Mantenir l'edició de text real: els fitxers continuen obrint-se com a text, amb cerca, plegat i marcadors.
-- Separar la interfície (aquesta extensió) de l'anàlisi del llenguatge (language server en TypeScript, al mateix repositori).
-- Implementació pròpia. Aquest projecte no copia codi de WOLips.
+| Field | Value |
+| --- | --- |
+| Package name | `wolips-vscode` |
+| Display name | WOLips for VS Code |
+| Publisher | `marc-b` |
+| Extension id | `marc-b.wolips-vscode` |
+| Version | `0.0.1` |
+| Origin remote | `https://origin.cursor.com/git/marc-b/wolips-vscode.git` (private) |
+| Preferred local path | `~/Projects/wolips-vscode` |
+| Default branch | `main` |
 
-Support both classic `.wod` bindings and Wonder inline bindings. Keep real text editing. The TypeScript language server lives in this repository. The implementation is original and does not copy WOLips code.
+Work happens as local commits on `main`. Do not open pull requests until that policy changes. A later push to GitHub is planned; Origin is the remote that exists now.
 
-## MVP
+Cloud checkouts of this repository have used `/agent/repos/tmp-6293400cd634e04f`. That path is a cloud working copy. On a Mac, prefer `~/Projects/wolips-vscode`.
 
-L'MVP cobreix les fases 0 a 3:
+## Status
 
-1. **Bastida** (aquesta fase): extensió TypeScript que s'activa amb el llenguatge `wod`, language server stub i proves.
-2. **Ressaltat** de `.wod` i de les etiquetes WebObjects dins de l'HTML. Els fitxers de mostra són a `examples/`. Obriu-los a l'Extension Development Host i canvieu entre un tema clar i un de fosc per comprovar els colors. `.woo` i `.api` tenen un ressaltat lleuger.
-3. **Navegació** amb Ctrl-click (Cmd-click a macOS) entre HTML, `.wod` i Java. Des d'un membre Java, **WebObjects: Show HTML and WOD Usages** mostra els usos, i el CodeLens en compta els usos. **WebObjects: Go to Component Template** obre l'HTML del component.
-4. **Disposició partida** configurable. Per defecte, HTML a dalt i `.wod` a baix a l'esquerra, i Java a la dreta.
+MVP phases 0 through 3 are on `main`. HEAD at the time this README was written is `fa1a855` (`feat: add configurable split layout for WO components`). Later commits on `main` may move HEAD; the phase history below is the MVP baseline.
 
-## Disposició del component / Component layout
+| Phase | What landed | Baseline commit |
+| --- | --- | --- |
+| 0 | TypeScript extension scaffold, `wod` language registration, language-server stub, extension tests, `.vsix` packaging | `a8a626b`, renamed in `fec71b2` |
+| 1 | TextMate highlighting for `.wod`, HTML `<webobject>` and `<wo:...>` tags, light `.woo` and `.api` highlighting | `9875818` |
+| 2 | Ctrl-click / Cmd-click navigation among HTML, `.wod`, and Java, plus reverse usages | `fd21ef8` |
+| 3 | Configurable split layout of real editor groups for a component | `fa1a855` |
 
-Obriu un fitxer del component (HTML, `.wod` o Java) i executeu **WebObjects: Open Component** (`Ctrl+Alt+O`, `Cmd+Alt+O` a macOS). La disposició per defecte deixa l'HTML a dalt i el `.wod` a baix a la columna esquerra, i el Java sol a la dreta, encara que la classe sigui en un altre directori. Els fitxers s'obren en grups d'editors reals.
+Phase 4 and later are not done: binding completion and diagnostics, Maven-first launch and debug, the visual EOModel editor, and the remaining WOLips parity work.
 
-- **WebObjects: Open Component With Layout** tria un preset i el recorda.
-- **WebObjects: Choose Component Layout** canvia el preset recordat.
-- **WebObjects: Save Component Layout as Preset** desa la disposició actual a `wolips.componentLayout.presets`.
-- **WebObjects: Reset Component Layout** torna al preset `default`.
+### What already works
 
-Presets integrats: `default`, `html-java`, `html-wod-java-columns`, `java-left`, `stacked`. `wolips.componentLayout.activePreset` tria el preset; `rememberLast` (cert per defecte) reutilitza l'última tria. Si el component no té `.wod` (bindings inline), s'obren els fitxers que existeixen.
+Highlighting:
 
-Open a component file and run **WebObjects: Open Component**. The default layout puts HTML above `.wod` on the left and Java on the right. Presets live in `wolips.componentLayout`. The last chosen layout is remembered. A component without a `.wod` still opens the files that exist.
+- `.wod` colors element names, element types, binding keys, strings, key paths, `YES` / `NO` / `TRUE` / `FALSE` / `NULL` / `NIL`, numbers, parent bindings (`^`), form-value bindings (`?`), `~` expressions, and comments.
+- HTML injection into `text.html.basic` colors `<webobject>` and `<wo:...>` tags, `name` values, and quoted `$` and `^` bindings.
+- `.woo` is language `woo` with a small property-list grammar. `.api` is language `woapi` with a small XML grammar.
 
-Fora de l'MVP, i previst després: anàlisi de bindings, llançament i depuració (Maven primer) i l'editor visual d'EOModel.
+Navigation (Ctrl-click on Windows and Linux, Cmd-click on macOS):
 
-The MVP is phases 0–3: scaffold, highlighting, Ctrl-click navigation, and a configurable split layout. Binding analysis, Maven-first launch and debug, and the visual EOModel editor come later.
+- An HTML `<webobject>` name opens the matching `.wod` declaration.
+- A `.wod` declaration name returns to the matching HTML names.
+- A `.wod` type opens the Java class when that source is in the workspace.
+- A `.wod` binding key or key path opens the Java member. Nested paths follow the member type when that class is in the workspace, including members inherited from workspace superclasses.
+- HTML `$` bindings and `<wo:...>` attribute values open the Java member.
+- **WebObjects: Show HTML and WOD Usages** lists HTML and `.wod` usages of the Java member under the cursor. Members with usages show a CodeLens.
+- **WebObjects: Go to Component Template** (`Cmd+Alt+1` on macOS, `Ctrl+Alt+1` elsewhere) opens the component HTML from Java.
+- **WebObjects: Go to Component Java** (`Cmd+Alt+2` / `Ctrl+Alt+2`) opens the class from HTML or `.wod`.
 
-## Desenvolupament / Development
+The component index walks `*.wo` directories and matches Java classes by simple name, so the `.java` file can live in another directory. Repeated names such as `Main` stay in the nearer module. `target/`, `build/`, `out/`, and `node_modules/` are skipped.
 
-Cal Node.js 22 o compatible i npm.
+Known navigation limits: nested key paths stop when the intermediate type is not a workspace class; parent bindings (`^name`) and quoted literals do not navigate to Java; framework element classes navigate only when their `.java` source is in the workspace.
+
+Split layout uses real text editors (`vscode.setEditorLayout` and `showTextDocument`), so search, folding, bookmarks, and later breakpoints stay available.
+
+- **WebObjects: Open Component** (`Cmd+Alt+O` on macOS, `Ctrl+Alt+O` elsewhere) opens the component.
+- Default preset `default`: HTML above `.wod` in the left column, Java alone on the right.
+- Built-in presets: `default`, `html-java`, `html-wod-java-columns`, `java-left`, `stacked`.
+- Setting `wolips.componentLayout` holds `activePreset`, `rememberLast` (true by default), and user `presets`.
+- **WebObjects: Open Component With Layout** and **WebObjects: Choose Component Layout** remember the choice.
+- **WebObjects: Save Component Layout as Preset** writes the current arrangement into `wolips.componentLayout.presets`.
+- **WebObjects: Reset Component Layout** restores `default`.
+- A component without a `.wod` still opens the files that exist.
+
+Sample files for a visual check are in `examples/`: `examples/Main.wo/` (`Main.html`, `Main.wod`, `Main.woo`, `Main.api`) and `examples/Inline.html`.
+
+## Decisions
+
+These choices are already in effect. Keep them unless the project owner changes them.
+
+- Support Wonder inline bindings and classic `.wod` files.
+- Maven first for later launch and debug. Ant comes after Maven. Gradle stays out until a real project needs it.
+- Implementation is original TypeScript. Do not copy WOLips sources. WOLips uses the ObjectStyle Group Software License; treat it as a behavior reference only.
+- When adapting logic later, prefer [IntelliJWOPlugin](https://github.com/markusstoll/IntelliJWOPlugin) (MIT, Copyright (c) 2026 Markus Stoll) and keep attribution in `NOTICE`.
+- Highlighting and HTML↔WOD navigation work without the Java extensions. Later advanced Java navigation and debug are expected to use Language Support for Java (`redhat.java`) and Debugger for Java.
+- Component editing stays in real text editor groups. A webview belongs to a later visual EOModel editor, and possibly a later `.api` editor.
+- The language server is a stub today. Navigation and layout currently live in the extension.
+- No pull requests for now. Commit on `main` in the local checkout.
+
+## Architecture
+
+The extension activates from `src/extension.ts` (`./out/extension.js`). It registers navigation, registers the component layout commands, and starts the language client.
+
+```text
+src/extension.ts          activation, language client
+src/navigation/           component index, parsers, definition provider, usages
+src/layout/               component files, presets, open-component commands
+server/src/server.ts      language server stub (incremental sync only)
+syntaxes/                 TextMate grammars
+examples/                 sample component and inline HTML
+src/test/                 extension, grammar, navigation, and layout tests
+src/test/fixtures/        fixtures, including navigation components
+```
+
+Navigation modules:
+
+- `componentIndex.ts` — workspace index of components and Java classes
+- `htmlParser.ts`, `wodParser.ts`, `javaParser.ts` — source parsers
+- `resolve.ts` — definition targets
+- `kvc.ts`, `aliases.ts` — key-path names and tag aliases
+- `usages.ts` — reverse HTML and `.wod` usages
+- `register.ts` — definition provider, commands, CodeLens
+
+Layout modules:
+
+- `files.ts` — locate the HTML, `.wod`, Java, `.woo`, and `.api` files of a component
+- `presets.ts` — built-in and user layout presets
+- `register.ts` — layout commands and editor-group placement
+
+Grammars in `syntaxes/`:
+
+- `wod.tmLanguage.json` — `source.wod`
+- `woo.tmLanguage.json` — `source.woo`
+- `api.tmLanguage.json` — `text.xml.woapi`
+- `html-webobjects.injection.tmLanguage.json` — injected into `text.html.basic`
+
+The language client talks to `server/out/server.js` over IPC and selects `wod` documents. The stub declares incremental text sync and logs that it is running. Completion and diagnostics belong in this server when Phase 4 starts.
+
+`npm run compile` runs `tsc -p ./` and `tsc -p ./server`. Compiled extension output goes to `out/`; compiled server output goes to `server/out/`.
+
+## Build, test, and install
+
+Requires Node.js and npm. The package targets VS Code `^1.85.0`. Node 22 or newer is enough; the checkout has been compiled with current Node.
+
+From the repository root:
 
 ```bash
 npm install
 npm run compile
+npm test
+npm run package
 ```
 
-Per obrir l'Extension Development Host des de VS Code o Cursor: obriu aquesta carpeta, executeu `npm install` i `npm run compile` (o `npm run watch`) i premeu F5 amb la configuració **Run Extension**. A la finestra nova, obriu un projecte amb components (`examples/` serveix de mostra, o un projecte WebObjects) i executeu **WebObjects: Open Component**.
+Scripts:
 
-Per instal·lar-la a Cursor sense el Development Host:
+- `npm run compile` — compile the extension and the language server
+- `npm run watch` — rebuild the extension when sources change
+- `npm run watch:server` — rebuild the language server when its sources change
+- `npm test` — compile, then run the VS Code extension tests (`pretest` compiles first)
+- `npm run package` — write `wolips-vscode-0.0.1.vsix`
+
+`npm test` downloads a VS Code test instance and runs the extension tests, including activation of `marc-b.wolips-vscode`. Phase 3 verification recorded 31 passing tests. On a machine without a display, use a display such as `DISPLAY=:1`, or:
+
+```bash
+xvfb-run -a npm test
+```
+
+If the test launcher cannot open VS Code, `npm run compile` is the minimum check that the extension and the language server compile.
+
+### Run in the Extension Development Host
+
+1. Open `~/Projects/wolips-vscode` in VS Code or Cursor.
+2. Run `npm install` and `npm run compile` (or `npm run watch`).
+3. Press F5 with the launch configuration **Run Extension**. The pre-launch task compiles first.
+4. In the new window, open a folder that contains components. `examples/` is enough for highlighting. Navigation fixtures live under `src/test/fixtures/navigation/`.
+5. Open a component file (HTML, `.wod`, or Java) and run **WebObjects: Open Component** (`Cmd+Alt+O` on macOS).
+
+### Install the packaged extension in Cursor
 
 ```bash
 npm install
@@ -58,31 +169,31 @@ npm run compile
 npm run package
 ```
 
-Després, a Cursor: Extensions → `...` → **Install from VSIX...** i trieu `wolips-vscode-0.0.1.vsix`. Recarregueu la finestra i obriu la carpeta del projecte.
+In Cursor, open Extensions, choose the `...` menu, choose **Install from VSIX...**, and select `wolips-vscode-0.0.1.vsix`. Reload the window, then open the WebObjects project folder.
 
-To run it in Cursor, open this folder, run `npm install` and `npm run compile`, then press F5 with **Run Extension**. In the new window, open a component and run **WebObjects: Open Component**. To install the packaged extension, run `npm run package` and use **Install from VSIX...**.
+## References
 
-Scripts:
+Study these trees when behavior is unclear. They are not part of this repository.
 
-- `npm run compile` — compila l'extensió i el language server.
-- `npm run watch` — recompila l'extensió en canviar els fonts. El servidor es recompila amb `npm run watch:server`.
-- `npm run package` — genera el paquet `.vsix`.
-- `npm test` — executa les proves d'extensió.
+- IntelliJWOPlugin, preferred source to study before adapting logic: https://github.com/markusstoll/IntelliJWOPlugin (MIT). Useful areas include WOD references, HTML↔WOD navigation, component switching, Java line markers, and `WebObjectDefinitions.xml`.
+- WOLips, behavior reference only: https://github.com/wocommunity/wolips. Do not copy fragments. Relevant behavior lives in the Eclipse plugins for locate, `wodclipse`, bindings, the component editor, launching, and the EOModel editor.
 
-## Proves / Tests
+Cloud environments may already have shallow clones at `/agent/repos/IntelliJWOPlugin` and `/agent/repos/wolips`, and a working copy of this extension at `/agent/repos/tmp-6293400cd634e04f`. Those paths are absent on a typical Mac checkout. Clone the upstream repositories locally when you need them, and keep the copies outside this repository.
 
-```bash
-npm test
-```
+Project notes, when the agent store is available, record the same product choices: Wonder plus classic `.wod`, Maven first, no pull requests, and the local path `~/Projects/wolips-vscode`.
 
-`npm test` descarrega una instància de VS Code i llança les proves d'extensió, inclosa l'activació de `marc-b.wolips-vscode`. En un entorn sense pantalla, cal un display (per exemple `DISPLAY=:1`) o bé:
+## License
 
-```bash
-xvfb-run -a npm test
-```
+MIT. See [LICENSE](LICENSE).
 
-Si el llançador de proves no pot obrir VS Code, `npm run compile` continua sent la comprovació mínima que l'extensió i el language server compilen.
+[NOTICE](NOTICE) records attribution for IntelliJWOPlugin. Navigation ideas and the default split of HTML above the WOD were informed by that MIT project. No IntelliJ platform sources are included. WOLips was used only as a behavior reference.
 
-## Llicència / License
+## Next work
 
-MIT. Vegeu [LICENSE](LICENSE).
+Do these in order.
+
+1. **Phase 4 — completion and diagnostics.** Add completion for element types, binding keys, and key paths. Add diagnostics for a `<webobject>` without a declaration, a declaration without a `<webobject>`, a missing required binding, and a key path that does not resolve. Include Wonder inline binding styles. Locate the system element definitions before implementing binding completion; `WebObjectDefinitions.xml` is the IntelliJWOPlugin reference. Move this analysis into the language server rather than leaving it only in the extension.
+2. **Phase 5 — launch and debug.** Add a `webobjects` launch type that prepares the process and delegates the session to Debugger for Java. Detect Maven layout first (`target/*.woa`, classpath, working directory, `-WOPort`, and configurable JVM options such as `--add-exports`). Breakpoints stay on the Java sources. Attach to an existing JDWP port after launch works.
+3. **Phase 6 — EOModel.** Read `.eomodeld` directories, including old-style and XML property lists. Provide a visual editor for entities, attributes, and relationships, and save without dropping unknown keys or changing the original format. A model diagram can follow the first editor.
+
+After that, parity work can add the visual `.api` editor, component wizards, EOGenerator, renames, builds from the extension, and deployment through scripts the project already has.
