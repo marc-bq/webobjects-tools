@@ -5,6 +5,7 @@ import { positionAt, OffsetRange } from "./text";
 import { resolveDefinition, TargetLocation } from "./resolve";
 import { findBindingUsages, usageCounts } from "./usages";
 import { registerSyncScroll } from "./syncScroll";
+import { completeKeyPath } from "./completion";
 
 let index: WorkspaceIndex | undefined;
 let building: Promise<WorkspaceIndex> | undefined;
@@ -39,6 +40,18 @@ export function registerNavigation(context: vscode.ExtensionContext): void {
     { pattern: "**/*.htm" },
   ];
   context.subscriptions.push(vscode.languages.registerDefinitionProvider(selector, provider));
+  context.subscriptions.push(
+    vscode.languages.registerCompletionItemProvider(
+      selector,
+      {
+        provideCompletionItems(document, position) {
+          return provideKeyPathCompletions(document, position);
+        },
+      },
+      ".",
+      "$",
+    ),
+  );
 
   context.subscriptions.push(
     vscode.languages.registerCodeLensProvider({ language: "java", pattern: "**/*.java" }, {
@@ -124,6 +137,33 @@ async function provideDefinition(
       return undefined;
     }
     return hits.map((hit) => locationOf(hit, hit.file === document.uri.fsPath ? text : readOpenOrDisk(hit.file) ?? ""));
+  } catch {
+    return undefined;
+  }
+}
+
+async function provideKeyPathCompletions(
+  document: vscode.TextDocument,
+  position: vscode.Position,
+): Promise<vscode.CompletionItem[] | undefined> {
+  try {
+    const current = await ensureIndex();
+    const result = completeKeyPath(current, document.uri.fsPath, document.getText(), document.offsetAt(position));
+    if (!result) {
+      return undefined;
+    }
+    const range = new vscode.Range(document.positionAt(result.range.start), position);
+    return result.items.map((item) => {
+      const completion = new vscode.CompletionItem(
+        item.key,
+        item.kind === "method" ? vscode.CompletionItemKind.Method : vscode.CompletionItemKind.Field,
+      );
+      completion.detail = `${item.typeName} — ${item.owner}`;
+      completion.range = range;
+      // Members of the component class first, then each superclass in turn.
+      completion.sortText = `${item.depth.toString().padStart(2, "0")}${item.key}`;
+      return completion;
+    });
   } catch {
     return undefined;
   }

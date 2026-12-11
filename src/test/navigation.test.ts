@@ -5,6 +5,7 @@ import * as vscode from "vscode";
 import { buildIndex, javaForComponent, componentForFile } from "../navigation/componentIndex";
 import { resolveDefinition, TargetLocation } from "../navigation/resolve";
 import { findBindingUsages } from "../navigation/usages";
+import { completeKeyPath } from "../navigation/completion";
 import { parseJava } from "../navigation/javaParser";
 
 const fixtures = path.resolve(__dirname, "../../src/test/fixtures");
@@ -93,6 +94,82 @@ suite("Component navigation", () => {
     const htmlText = read(html);
     const name = resolveDefinition(index, html, htmlText, offsetOf(htmlText, "PageTitle") + 1, undefined, noTypes);
     assert.ok(name[0]?.file.endsWith("Main.wod"));
+  });
+
+  function complete(file: string, text: string, offset: number) {
+    return completeKeyPath(buildIndex([fixtures]), file, text, offset);
+  }
+
+  function keys(file: string, text: string, offset: number): string[] {
+    return complete(file, text, offset)?.items.map((item) => item.key) ?? [];
+  }
+
+  test("WOD binding value completes component and superclass keys", () => {
+    const text = read(wod);
+    const at = offsetOf(text, "value = greeting") + "value = gre".length;
+    const result = complete(wod, text, at);
+    assert.ok(result);
+    assert.strictEqual(text.slice(result!.range.start, result!.range.end), "gre");
+    const found = result!.items.map((item) => item.key);
+    for (const key of ["greeting", "showDetails", "items", "user", "sessionName", "sessionStyle", "currentItem"]) {
+      assert.ok(found.includes(key), `missing ${key} in ${found.join(", ")}`);
+    }
+    assert.ok(!found.includes("save"), "void methods are not readable keys");
+    assert.ok(!found.includes("getSessionName"), "getters complete as their KVC key");
+    const inherited = result!.items.find((item) => item.key === "sessionStyle");
+    assert.strictEqual(inherited?.owner, "BasePage");
+    assert.strictEqual(inherited?.depth, 1);
+  });
+
+  test("WOD nested key path completes members of the related class", () => {
+    const text = read(wod);
+    const at = offsetOf(text, "title = user.name") + "title = user.".length;
+    assert.deepStrictEqual(keys(wod, text, at), ["name"]);
+    const list = offsetOf(text, "list = items") + "list = items".length;
+    const edited = `${text.slice(0, list)}.${text.slice(list)}`;
+    assert.deepStrictEqual(keys(wod, edited, list + 1), ["label"]);
+  });
+
+  test("WOD completion stays out of names, types, strings, and unknown paths", () => {
+    const text = read(wod);
+    assert.strictEqual(complete(wod, text, offsetOf(text, "Greeting") + 3), undefined);
+    assert.strictEqual(complete(wod, text, offsetOf(text, "WOString") + 3), undefined);
+    assert.strictEqual(complete(wod, text, offsetOf(text, '"Guest"') + 3), undefined);
+    const at = offsetOf(text, "title = user.name") + "title = ".length;
+    const edited = `${text.slice(0, at)}nobody.${text.slice(at)}`;
+    assert.strictEqual(complete(wod, edited, at + "nobody.".length), undefined);
+  });
+
+  test("HTML dollar and bracket bindings complete keys", () => {
+    const text = read(html);
+    const dollar = offsetOf(text, "$greeting") + "$gr".length;
+    assert.ok(keys(html, text, dollar).includes("greeting"));
+    const nested = offsetOf(text, "$user.name") + "$user.".length;
+    assert.deepStrictEqual(keys(html, text, nested), ["name"]);
+    const tag = offsetOf(text, '<wo:str value="$greeting" />');
+    const bracket = `${text.slice(0, tag)}<wo:str value="[us" />${text.slice(tag)}`;
+    assert.ok(keys(html, bracket, tag + '<wo:str value="[us'.length).includes("user"));
+  });
+
+  test("HTML completion ignores text, plain attributes, and parent bindings", () => {
+    const text = read(html);
+    assert.strictEqual(complete(html, text, offsetOf(text, "ordinary html") + 4), undefined);
+    assert.strictEqual(complete(html, text, offsetOf(text, '"plain"') + 3), undefined);
+    assert.strictEqual(complete(html, text, offsetOf(text, "^parentTitle") + 3), undefined);
+  });
+
+  test("completion provider offers key paths in the editor", async () => {
+    const extension = vscode.extensions.getExtension("marc-b.wolips-vscode");
+    await extension?.activate();
+    const document = await vscode.workspace.openTextDocument(wod);
+    const at = offsetOf(document.getText(), "title = user.name") + "title = user.".length;
+    const list = await vscode.commands.executeCommand<vscode.CompletionList>(
+      "vscode.executeCompletionItemProvider",
+      document.uri,
+      document.positionAt(at),
+    );
+    const labels = list.items.map((item) => (typeof item.label === "string" ? item.label : item.label.label));
+    assert.ok(labels.includes("name"), labels.join(", "));
   });
 
   test("WOD key path opens the Java member", () => {

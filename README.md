@@ -32,7 +32,7 @@ MVP phases 0 through 3 are on `main`. HEAD at the time this README was written i
 | 2 | Ctrl-click / Cmd-click navigation among HTML, `.wod`, and Java, plus reverse usages | `fd21ef8` |
 | 3 | Configurable split layout of real editor groups for a component | `fa1a855` |
 
-Phase 4 and later are not done: binding completion and diagnostics, Maven-first launch and debug, the visual EOModel editor, and the remaining WOLips parity work.
+Phase 4 has started: key path completion is done. Still to do are completion for element types and binding keys, diagnostics, Maven-first launch and debug, the visual EOModel editor, and the remaining WOLips parity work.
 
 ### What already works
 
@@ -64,6 +64,17 @@ Scroll sync (setting `wolips.syncScroll`, on by default) follows the cursor in H
 - Element types (`<wo:...>` tag names and `.wod` types) do not scroll Java to the class declaration.
 - The highlight clears when the cursor leaves the name or key path.
 
+Key path completion offers the members of the component's Java class and its workspace superclasses:
+
+- In `.wod`, in a binding value such as `value = gre` or `title = user.`, including form values (`?key`).
+- In HTML, inside `$` and `[...]` bindings such as `value="$user."` or `value="[us"`. Typing `$` or `.` opens the list; `Ctrl+Space` opens it anywhere in a key path.
+- Keys use KVC names: `getSessionName()` completes as `sessionName` and `isActive()` as `active`. Void methods, methods with parameters, and static members are left out.
+- After a dot, completion follows the type of the previous segment. For a list such as `List<Item> items()`, it offers the members of `Item`, as KVC does on an `NSArray`.
+- Members of the component class come first, then each superclass. Each item shows its type and the class that declares it.
+- Nothing is offered on declaration names, types, strings, plain HTML attributes, parent bindings (`^name`), or after a segment that does not resolve.
+
+Known completion limits: Java changes reach completion when the file is saved, because the index is rebuilt on save; keys inherited from `WOComponent` or Wonder classes (`session`, `application`) appear only when their sources are in the workspace; `@` operators such as `@count` are not offered.
+
 Known navigation limits: nested key paths stop when the intermediate type is not a workspace class; parent bindings (`^name`) and quoted literals do not navigate to Java; framework element classes navigate only when their `.java` source is in the workspace.
 
 Split layout uses real text editors (`vscode.setEditorLayout` and `showTextDocument`), so search, folding, bookmarks, and later breakpoints stay available.
@@ -89,7 +100,7 @@ These choices are already in effect. Keep them unless the project owner changes 
 - When adapting logic later, prefer [IntelliJWOPlugin](https://github.com/markusstoll/IntelliJWOPlugin) (MIT, Copyright (c) 2026 Markus Stoll) and keep attribution in `NOTICE`.
 - Highlighting and HTML↔WOD navigation work without the Java extensions. Later advanced Java navigation and debug are expected to use Language Support for Java (`redhat.java`) and Debugger for Java.
 - Component editing stays in real text editor groups. A webview belongs to a later visual EOModel editor, and possibly a later `.api` editor.
-- The language server is a stub today. Navigation and layout currently live in the extension.
+- The language server is a stub today. Navigation, key path completion, and layout live in the extension, because the component index and the parsers live there. Moving them to the server is a separate refactor.
 - No pull requests for now. Commit on `main` in the local checkout.
 
 ## Architecture
@@ -116,6 +127,7 @@ Navigation modules:
 - `usages.ts` — reverse HTML and `.wod` usages
 - `register.ts` — definition provider, commands, CodeLens
 - `syncScroll.ts` — scrolls the visible companion editor to the definition under the cursor
+- `completion.ts` — key path completion in `.wod` binding values and HTML bindings
 
 Layout modules:
 
@@ -130,7 +142,7 @@ Grammars in `syntaxes/`:
 - `api.tmLanguage.json` — `text.xml.woapi`
 - `html-webobjects.injection.tmLanguage.json` — injected into `text.html.basic`
 
-The language client talks to `server/out/server.js` over IPC and selects `wod` documents. The stub declares incremental text sync and logs that it is running. Completion and diagnostics belong in this server when Phase 4 starts.
+The language client talks to `server/out/server.js` over IPC and selects `wod` documents. The stub declares incremental text sync and logs that it is running. Key path completion is registered in the extension next to the definition provider; the remaining Phase 4 analysis can move here together with the index.
 
 `npm run compile` runs `tsc -p ./` and `tsc -p ./server`. Compiled extension output goes to `out/`; compiled server output goes to `server/out/`.
 
@@ -155,7 +167,7 @@ Scripts:
 - `npm test` — compile, then run the VS Code extension tests (`pretest` compiles first)
 - `npm run package` — write `wolips-vscode-0.0.1.vsix`
 
-`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 32 tests pass.
+`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 38 tests pass.
 
 Downloaded VS Code 1.150 and later name their binary `Code` instead of `Electron`, and `@vscode/test-cli` 0.0.10 cannot start them. That is why the tests use Cursor.
 
@@ -208,7 +220,7 @@ MIT. See [LICENSE](LICENSE).
 
 Do these in order.
 
-1. **Phase 4 — completion and diagnostics.** Add completion for element types, binding keys, and key paths. Add diagnostics for a `<webobject>` without a declaration, a declaration without a `<webobject>`, a missing required binding, and a key path that does not resolve. Include Wonder inline binding styles. Locate the system element definitions before implementing binding completion; `WebObjectDefinitions.xml` is the IntelliJWOPlugin reference. Move this analysis into the language server rather than leaving it only in the extension.
+1. **Phase 4 — completion and diagnostics.** Key path completion is done. Add completion for element types and binding keys. Add diagnostics for a `<webobject>` without a declaration, a declaration without a `<webobject>`, a missing required binding, and a key path that does not resolve. Include Wonder inline binding styles. Locate the system element definitions before implementing binding completion; `WebObjectDefinitions.xml` is the IntelliJWOPlugin reference. Moving this analysis into the language server means moving the component index and parsers with it.
 2. **Phase 5 — launch and debug.** Add a `webobjects` launch type that prepares the process and delegates the session to Debugger for Java. Detect Maven layout first (`target/*.woa`, classpath, working directory, `-WOPort`, and configurable JVM options such as `--add-exports`). Breakpoints stay on the Java sources. Attach to an existing JDWP port after launch works.
 3. **Phase 6 — EOModel.** Read `.eomodeld` directories, including old-style and XML property lists. Provide a visual editor for entities, attributes, and relationships, and save without dropping unknown keys or changing the original format. A model diagram can follow the first editor.
 
