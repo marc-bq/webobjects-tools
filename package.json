@@ -46,7 +46,10 @@
     "onCommand:wolips.openEOModel",
     "workspaceContains:**/*.eomodeld/index.eomodeld",
     "onCommand:wolips.newComponent",
-    "onCommand:wolips.renameComponent"
+    "onCommand:wolips.renameComponent",
+    "onCommand:wolips.build",
+    "onCommand:wolips.deploy",
+    "onCommand:workbench.action.tasks.runTask"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -153,6 +156,14 @@
       {
         "command": "wolips.renameComponent",
         "title": "WebObjects: Rename Component"
+      },
+      {
+        "command": "wolips.build",
+        "title": "WebObjects: Build"
+      },
+      {
+        "command": "wolips.deploy",
+        "title": "WebObjects: Deploy"
       }
     ],
     "configuration": {
@@ -216,6 +227,36 @@
           "default": "",
           "description": "Directory that LOCALROOT class path entries expand to. Empty uses / on macOS and Linux and C:\\Apple\\Local on Windows.",
           "scope": "resource"
+        },
+        "wolips.deploy.scripts": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "command"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "command": {
+                    "type": "string"
+                  },
+                  "cwd": {
+                    "type": "string",
+                    "description": "Folder to run in, relative to the first workspace folder."
+                  }
+                }
+              }
+            ]
+          },
+          "description": "Deploy commands offered by WebObjects: Deploy and as webobjects tasks, before the deploy* scripts found in project folders and their scripts/, bin/, deploy/, deployment/, and tools/ folders."
         }
       }
     },
@@ -423,6 +464,33 @@
           }
         ],
         "priority": "default"
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "webobjects",
+        "required": [
+          "action",
+          "target"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "build",
+              "deploy"
+            ],
+            "description": "build runs Maven or Ant in a project folder; deploy runs a deploy script."
+          },
+          "target": {
+            "type": "string",
+            "description": "Project folder for build, command line for deploy."
+          },
+          "goal": {
+            "type": "string",
+            "description": "Build goal label, such as package, clean install, or (for Ant) build."
+          }
+        }
       }
     ]
   },

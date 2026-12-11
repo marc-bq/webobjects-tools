@@ -167,6 +167,21 @@ Renaming:
 - The Java class is renamed through the Java language support (Language Support for Java renames the file and every Java reference). Without it, the class file gets the class declaration, constructors, and `Name.class` references renamed, and the file is renamed; other Java references are left for the user, and the command says so.
 - Open files are saved before and after a component rename.
 
+Build and deploy:
+
+- Tasks of type `webobjects` (in **Tasks: Run Task** and **Tasks: Run Build Task**) build every Maven project (`pom.xml`) and Ant project (`build.xml`) in the workspace, up to three folders deep. Maven offers `package`, `clean package`, `install`, `clean install`, and `clean`, using `./mvnw` when the project has a wrapper; Ant offers its default target and `clean`. WebObjects applications come first, then frameworks.
+- **WebObjects: Build** picks a project and a goal and runs the task.
+- Deploy tasks run the deploy scripts the project already has: commands listed in `wolips.deploy.scripts` (a command string, or `{ "name", "command", "cwd" }`), then files named `deploy*` (`.sh`, `.command`, `.bat`, `.cmd`, `.ps1`, `.py`, `.rb`, or no extension) in the workspace and project folders and their `scripts/`, `script/`, `bin/`, `deploy/`, `deployment/`, and `tools/` folders. Each runs in its own folder; executable shell scripts run directly, others through `sh`.
+- **WebObjects: Deploy** picks a script and asks for confirmation before running it.
+
+```json
+"wolips.deploy.scripts": [
+  { "name": "Production", "command": "./deploy.sh production", "cwd": "MyApp" }
+]
+```
+
+On the Wonder sources, task discovery finds 163 projects: 34 applications, 82 frameworks, 22 Ant projects, and the parent and jar modules.
+
 Sample files for a visual check are in `examples/`: `examples/Main.wo/` (`Main.html`, `Main.wod`, `Main.woo`, `Main.api`) and `examples/Inline.html`.
 
 ## Decisions
@@ -233,6 +248,11 @@ Refactoring modules:
 - `src/refactor/rename.ts` — declaration renames and component rename plans
 - `src/refactor/register.ts` — the rename provider and **Rename Component** command
 
+Task modules:
+
+- `src/tasks/projects.ts` — finds Maven and Ant projects and deploy scripts
+- `src/tasks/register.ts` — the `webobjects` task provider and the **Build** and **Deploy** commands
+
 Layout modules:
 
 - `files.ts` — locate the HTML, `.wod`, Java, `.woo`, and `.api` files of a component
@@ -271,7 +291,7 @@ Scripts:
 - `npm test` — compile, then run the VS Code extension tests (`pretest` compiles first)
 - `npm run package` — write `wolips-vscode-0.0.1.vsix`
 
-`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 85 tests pass.
+`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 88 tests pass.
 
 Downloaded VS Code 1.150 and later name their binary `Code` instead of `Electron`, and `@vscode/test-cli` 0.0.10 cannot start them. That is why the tests use Cursor.
 
@@ -328,4 +348,4 @@ Do these in order.
 2. **Phase 5 — launch and debug.** Done for Maven and Ant bundles, launch and attach.
 3. **Phase 6 — EOModel.** Done: reading old-style and XML models, the visual editor, format-preserving saves, and a first model diagram.
 
-After that, parity work: the component wizard and renames are done; still to do are the visual `.api` editor, EOGenerator, builds from the extension, and deployment through scripts the project already has.
+After that, parity work: the component wizard, renames, builds from the extension, and deployment through the project's scripts are done; still to do are the visual `.api` editor and EOGenerator.
