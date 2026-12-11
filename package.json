@@ -313,17 +313,22 @@
           "command": "wolips.renameComponent",
           "when": "editorLangId == wod || editorLangId == html || editorLangId == java",
           "group": "1_modification"
+        },
+        {
+          "command": "wolips.openEOModel",
+          "when": "resourceDirname =~ /\\.eomodeld$/",
+          "group": "navigation"
         }
       ],
       "explorer/context": [
         {
           "command": "wolips.openComponent",
-          "when": "resourceExtname == .wod || resourceExtname == .html || resourceExtname == .htm || resourceExtname == .java || resourceFilename =~ /\\.wo$/",
+          "when": "resourceExtname == .wo || resourceExtname == .wod || resourceExtname == .woo || resourceExtname == .api || resourceExtname == .html || resourceExtname == .htm || resourceExtname == .java",
           "group": "navigation"
         },
         {
           "command": "wolips.openEOModel",
-          "when": "explorerResourceIsFolder && resourceExtname == .eomodeld",
+          "when": "explorerResourceIsFolder && resourceExtname == .eomodeld || resourceFilename == index.eomodeld || resourceDirname =~ /\\.eomodeld$/",
           "group": "navigation"
         },
         {
@@ -338,7 +343,7 @@
         },
         {
           "command": "wolips.generateEOClasses",
-          "when": "explorerResourceIsFolder && resourceExtname == .eomodeld",
+          "when": "explorerResourceIsFolder && resourceExtname == .eomodeld || resourceFilename == index.eomodeld || resourceDirname =~ /\\.eomodeld$/",
           "group": "navigation"
         }
       ],
@@ -373,7 +378,10 @@
         "command": "wolips.openComponent",
         "key": "ctrl+alt+o",
         "mac": "cmd+alt+o",
-        "when": "editorLangId == wod || editorLangId == html || editorLangId == java"
+        "when": "editorLangId == wod || editorLangId == html || editorLangId == java",
+        "args": {
+          "current": true
+        }
       }
     ],
     "debuggers": [

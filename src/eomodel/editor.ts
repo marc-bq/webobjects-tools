@@ -45,7 +45,8 @@ export function registerEOModelEditor(context: vscode.ExtensionContext): void {
       }
     }),
     vscode.commands.registerCommand("wolips.openEOModel", async (uri?: vscode.Uri) => {
-      const dir = await modelDirFor(uri);
+      // From the Command Palette there is no resource: pick a model by name.
+      const dir = uri ? await modelDirFor(uri) : await pickModel(modelDirOf(vscode.window.activeTextEditor?.document.uri.fsPath));
       if (!dir) {
         return;
       }
@@ -54,27 +55,45 @@ export function registerEOModelEditor(context: vscode.ExtensionContext): void {
   );
 }
 
+/** The .eomodeld directory that contains a path, if any. */
+function modelDirOf(file?: string): string | undefined {
+  if (!file) {
+    return undefined;
+  }
+  const parts = file.split(path.sep);
+  const at = parts.findIndex((part) => part.endsWith(".eomodeld"));
+  return at >= 0 ? parts.slice(0, at + 1).join(path.sep) : undefined;
+}
+
 /** The .eomodeld directory of a resource, or one picked from the workspace. */
 export async function modelDirFor(uri?: vscode.Uri): Promise<string | undefined> {
-  const from = uri?.fsPath ?? vscode.window.activeTextEditor?.document.uri.fsPath;
-  if (from) {
-    const parts = from.split(path.sep);
-    const at = parts.findIndex((part) => part.endsWith(".eomodeld"));
-    if (at >= 0) {
-      return parts.slice(0, at + 1).join(path.sep);
-    }
-  }
+  const dir = modelDirOf(uri?.fsPath ?? vscode.window.activeTextEditor?.document.uri.fsPath);
+  return dir ?? pickModel(undefined, true);
+}
+
+/**
+ * Quick pick of the workspace models, filtered as the user types the name.
+ * The model of the active editor, if any, comes first.
+ */
+async function pickModel(currentDir?: string, skipSingle = false): Promise<string | undefined> {
   const found = await vscode.workspace.findFiles("**/*.eomodeld/index.eomodeld", "**/{node_modules,target,build,.git}/**");
   if (found.length === 0) {
     void vscode.window.showInformationMessage("No .eomodeld model found in the workspace.");
     return undefined;
   }
-  if (found.length === 1) {
+  if (skipSingle && found.length === 1) {
     return path.dirname(found[0].fsPath);
   }
+  const dirs = found
+    .map((item) => path.dirname(item.fsPath))
+    .sort((a, b) => Number(b === currentDir) - Number(a === currentDir) || path.basename(a).localeCompare(path.basename(b)) || a.localeCompare(b));
   const picked = await vscode.window.showQuickPick(
-    found.map((item) => ({ label: path.basename(path.dirname(item.fsPath)), description: vscode.workspace.asRelativePath(item), dir: path.dirname(item.fsPath) })),
-    { placeHolder: "EOModel to open" },
+    dirs.map((dir) => ({
+      label: `$(database) ${path.basename(dir, ".eomodeld")}`,
+      description: dir === currentDir ? "current model" : vscode.workspace.asRelativePath(path.dirname(dir)),
+      dir,
+    })),
+    { placeHolder: "Type a model name to open", matchOnDescription: true },
   );
   return picked?.dir;
 }

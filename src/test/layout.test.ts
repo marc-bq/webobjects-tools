@@ -165,4 +165,56 @@ suite("Component layout", () => {
     assert.ok(labels.some((label) => label.includes("InlineOnly.html")), `expected InlineOnly.html in ${labels.join(", ")}`);
     assert.ok(labels.some((label) => label.includes("InlineOnly.java")), `expected InlineOnly.java in ${labels.join(", ")}`);
   });
+
+  test("from the Command Palette, picks a component by name", async () => {
+    const extension = vscode.extensions.getExtension("marc-b.wolips-vscode");
+    await extension?.activate();
+    const html = path.join(root, "app", "Components", "Main.wo", "Main.html");
+    await vscode.window.showTextDocument(vscode.Uri.file(html));
+    const original = vscode.window.showQuickPick;
+    let offered: string[] = [];
+    let current: string | undefined;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (vscode.window as any).showQuickPick = async (items: readonly vscode.QuickPickItem[]) => {
+      offered = items.map((item) => item.label);
+      current = items.find((item) => item.description === "current component")?.label;
+      return items.find((item) => item.label.endsWith(" PersonCard"));
+    };
+    try {
+      await vscode.commands.executeCommand("wolips.openComponent");
+    } finally {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (vscode.window as any).showQuickPick = original;
+    }
+    assert.ok(offered.some((label) => label.endsWith(" PersonCard")), offered.join(", "));
+    assert.ok(offered[0].endsWith(" Main") && current === offered[0], "the active component comes first");
+    const labels = vscode.window.tabGroups.all.flatMap((group) => group.tabs.map((tab) => tab.label));
+    assert.ok(labels.some((label) => label.includes("PersonCard.html")), `expected PersonCard.html in ${labels.join(", ")}`);
+    assert.ok(labels.some((label) => label.includes("PersonCard.wod")), `expected PersonCard.wod in ${labels.join(", ")}`);
+  });
+
+  test("from the Command Palette, picks an EOModel by name", async () => {
+    const extension = vscode.extensions.getExtension("marc-b.wolips-vscode");
+    await extension?.activate();
+    await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+    const original = vscode.window.showQuickPick;
+    let offered: string[] = [];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (vscode.window as any).showQuickPick = async (items: readonly vscode.QuickPickItem[]) => {
+      offered = items.map((item) => item.label);
+      return items.find((item) => item.label.endsWith(" Shop"));
+    };
+    try {
+      await vscode.commands.executeCommand("wolips.openEOModel");
+    } finally {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (vscode.window as any).showQuickPick = original;
+    }
+    assert.ok(offered.some((label) => label.endsWith(" Xml")), offered.join(", "));
+    const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
+    assert.ok(input instanceof vscode.TabInputCustom, "the model opens in the EOModel editor");
+    assert.strictEqual((input as vscode.TabInputCustom).viewType, "wolips.eomodelEditor");
+    assert.ok((input as vscode.TabInputCustom).uri.fsPath.includes("Shop.eomodeld"));
+    await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+  });
 });

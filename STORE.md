@@ -18,7 +18,7 @@ It works with classic `.wod` declarations and Wonder inline bindings (`<wo:str v
 
 ## Work on a component
 
-Run **WebObjects: Open Component** (`Cmd+Alt+O` on macOS, `Ctrl+Alt+O` on Windows and Linux) from any file of a component. The HTML opens above the `.wod`, with the Java class on the right. These are ordinary editors, so search, folding, and breakpoints work as usual.
+Right-click a `.wo` folder or any file of a component in the Explorer and choose **WebObjects: Open Component**, or press `Cmd+Alt+O` (`Ctrl+Alt+O` on Windows and Linux) in one of its files. From the Command Palette, **WebObjects: Open Component** lists all components: type part of a name and press Enter. The HTML opens above the `.wod`, with the Java class on the right. These are ordinary editors, so search, folding, and breakpoints work as usual.
 
 When the cursor is on a `<webobject name>`, the `.wod` editor scrolls to its declaration. When it is on a binding, the Java editor scrolls to the member. The other editors keep their cursor and focus.
 
@@ -84,7 +84,7 @@ WebObjects 5.4 needs `--add-exports=java.base/sun.security.action=ALL-UNNAMED` o
 
 ## EOModel editor
 
-Open `index.eomodeld` inside an `.eomodeld` folder, or run **WebObjects: Open EOModel**. The **Entities** tab edits entities, attributes (column, prototype, types, width, and the null, key, locking, and class-property flags), and relationships (destination, to-many, mandatory, delete rule, joins, and flattened definition). The **Diagram** tab draws the entities and their relationships.
+Right-click an `.eomodeld` folder (or a file in it) and choose **WebObjects: Open EOModel**, or run that command from the Command Palette and type the model name. The **Entities** tab edits entities, attributes (column, prototype, types, width, and the null, key, locking, and class-property flags), and relationships (destination, to-many, mandatory, delete rule, joins, and flattened definition). The **Diagram** tab draws the entities and their relationships.
 
 Renames follow through: renaming an entity or attribute updates relationships, joins, and key lists in the whole model. **Save** writes only the files that changed, in their original format. Unchanged entries keep their exact bytes, so diffs stay small, and keys the editor does not show are kept.
 

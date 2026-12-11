@@ -113,7 +113,7 @@ Known navigation limits: nested key paths stop when the intermediate type is not
 
 Split layout uses real text editors (`vscode.setEditorLayout` and `showTextDocument`), so search, folding, bookmarks, and later breakpoints stay available.
 
-- **WebObjects: Open Component** (`Cmd+Alt+O` on macOS, `Ctrl+Alt+O` elsewhere) opens the component.
+- **WebObjects: Open Component** (`Cmd+Alt+O` on macOS, `Ctrl+Alt+O` elsewhere) opens the component of the active editor. From the Command Palette it lists every workspace component, filtered as you type its name (or folder), with the active editor's component first. The Explorer menu offers it on `.wo` folders and on `.html`, `.wod`, `.woo`, `.api`, and `.java` files; the editor menu passes the file it was opened on.
 - Default preset `default`: HTML above `.wod` in the left column, Java alone on the right.
 - Built-in presets: `default`, `html-java`, `html-wod-java-columns`, `java-left`, `stacked`.
 - Setting `wolips.componentLayout` holds `activePreset`, `rememberLast` (true by default), and user `presets`.
@@ -147,7 +147,7 @@ The configuration this produces was checked by running the real `wotaskd.woa` bu
 
 EOModel editor:
 
-- Opening `index.eomodeld` inside an `.eomodeld` folder opens the visual editor. **WebObjects: Open EOModel** (also on `.eomodeld` folders in the Explorer) does the same, and asks which model when there are several.
+- Opening `index.eomodeld` inside an `.eomodeld` folder opens the visual editor. **WebObjects: Open EOModel** does the same. In the Explorer it is on `.eomodeld` folders and the files inside them, and in the editor menu of those files. From the Command Palette it lists every model of the workspace, filtered as you type its name, with the model of the active editor first.
 - **Entities** tab: the entity list, entity fields (`className`, `externalName`, `parent`, and others), and tables of attributes and relationships. Attributes edit their column, prototype, external type, value class, width, null flag, primary key, locking, and class property flags. Relationships edit destination, to-many, mandatory, delete rule, joins (`source=destination` pairs), flattened definition, and class property.
 - **Diagram** tab: one box per entity with its attributes (primary keys marked, non-class properties dimmed) and a line per relationship, thicker for to-many. Clicking a box opens the entity.
 - Renames follow through: an entity rename renames its `.plist` and `.fspec`, the index entry, relationship destinations, and `parent` references; an attribute rename updates class properties, locking and primary key lists, and joins on both sides; a relationship rename updates class properties.

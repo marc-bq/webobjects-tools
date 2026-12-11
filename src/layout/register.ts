@@ -27,8 +27,21 @@ interface LayoutSettings {
 
 export function registerLayout(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
-    vscode.commands.registerCommand("wolips.openComponent", async (uri?: vscode.Uri) => {
-      await openComponent(context, uri);
+    vscode.commands.registerCommand("wolips.openComponent", async (arg?: vscode.Uri | { current?: boolean }) => {
+      if (arg instanceof vscode.Uri) {
+        await openComponent(context, arg);
+        return;
+      }
+      if (arg?.current) {
+        // The keyboard shortcut opens the component of the active editor.
+        await openComponent(context);
+        return;
+      }
+      // From the Command Palette: pick any component by name.
+      const dir = await pickComponent(activeComponentDir());
+      if (dir) {
+        await openComponent(context, vscode.Uri.file(dir));
+      }
     }),
   );
   context.subscriptions.push(
@@ -131,16 +144,34 @@ async function resolveTarget(uri?: vscode.Uri): Promise<string | undefined> {
   if (index.components.length === 0) {
     return undefined;
   }
+  return pickComponent(undefined, index);
+}
+
+/** The component directory of the active editor's file, if it belongs to one. */
+function activeComponentDir(): string | undefined {
+  const active = vscode.window.activeTextEditor?.document.uri.fsPath;
+  return active ? findComponent(indexWorkspace(), active)?.dir : undefined;
+}
+
+/**
+ * Quick pick of the workspace components, filtered as the user types the name.
+ * The component of the active editor, if any, comes first.
+ */
+async function pickComponent(currentDir?: string, index = indexWorkspace()): Promise<string | undefined> {
+  if (index.components.length === 0) {
+    void vscode.window.showInformationMessage("No WebObjects component found in the workspace.");
+    return undefined;
+  }
+  const sorted = index.components
+    .slice()
+    .sort((a, b) => Number(b.dir === currentDir) - Number(a.dir === currentDir) || a.name.localeCompare(b.name) || a.dir.localeCompare(b.dir));
   const picked = await vscode.window.showQuickPick(
-    index.components
-      .slice()
-      .sort((a, b) => a.name.localeCompare(b.name) || a.dir.localeCompare(b.dir))
-      .map((item) => ({
-        label: item.name,
-        description: item.dir,
-        dir: item.dir,
-      })),
-    { placeHolder: "Open WebObjects component" },
+    sorted.map((item) => ({
+      label: `$(symbol-class) ${item.name}`,
+      description: item.dir === currentDir ? "current component" : vscode.workspace.asRelativePath(path.dirname(item.dir)),
+      dir: item.dir,
+    })),
+    { placeHolder: "Type a component name to open", matchOnDescription: true },
   );
   return picked?.dir;
 }
