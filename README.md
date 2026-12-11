@@ -372,7 +372,7 @@ npm run compile
 npm run package
 ```
 
-In Cursor, open Extensions, choose the `...` menu, choose **Install from VSIX...**, and select `webobjects-tools-0.1.0.vsix`. From a terminal, `cursor --install-extension wolips-vscode-0.0.1.vsix` does the same. Reload the window, then open the WebObjects project folder.
+In Cursor, open Extensions, choose the `...` menu, choose **Install from VSIX...**, and select `webobjects-tools-0.1.0.vsix`. From a terminal, `cursor --install-extension webobjects-tools-0.1.0.vsix` does the same. Reload the window, then open the WebObjects project folder.
 
 Reinstalling a `.vsix` with the same version replaces the files on disk, but Cursor keeps running the old code until **Developer: Reload Window**. Searching settings for `wolips.syncScroll` confirms that the current build is loaded.
 
