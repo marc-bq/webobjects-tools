@@ -50,7 +50,7 @@ Scripts:
 npm test
 ```
 
-`npm test` descarrega una instància de VS Code i llança les proves d'extensió, inclosa l'activació de `marc-b.wolips`. En un entorn sense pantalla, cal un display (per exemple `DISPLAY=:1`) o bé:
+`npm test` descarrega una instància de VS Code i llança les proves d'extensió, inclosa l'activació de `marc-b.wolips-vscode`. En un entorn sense pantalla, cal un display (per exemple `DISPLAY=:1`) o bé:
 
 ```bash
 xvfb-run -a npm test

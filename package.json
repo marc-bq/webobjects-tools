@@ -1,5 +1,5 @@
 {
-  "name": "wolips",
+  "name": "wolips-vscode",
   "displayName": "WOLips for VS Code",
   "description": "WebObjects editing support for VS Code, inspired by the daily workflow of WOLips.",
   "version": "0.0.1",
@@ -7,7 +7,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://origin.cursor.com/git/marc-b/tmp-6293400cd634e04f.git"
+    "url": "https://origin.cursor.com/git/marc-b/wolips-vscode.git"
   },
   "private": true,
   "engines": {
@@ -57,7 +57,7 @@
     "compile": "tsc -p ./ && tsc -p ./server",
     "watch": "tsc -watch -p ./",
     "watch:server": "tsc -watch -p ./server",
-    "package": "vsce package --baseContentUrl https://origin.cursor.com/git/marc-b/tmp-6293400cd634e04f.git --baseImagesUrl https://origin.cursor.com/git/marc-b/tmp-6293400cd634e04f.git",
+    "package": "vsce package --baseContentUrl https://origin.cursor.com/git/marc-b/wolips-vscode.git --baseImagesUrl https://origin.cursor.com/git/marc-b/wolips-vscode.git",
     "pretest": "npm run compile",
     "test": "vscode-test"
   },
