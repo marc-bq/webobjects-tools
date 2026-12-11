@@ -32,7 +32,7 @@ MVP phases 0 through 3 are on `main`. HEAD at the time this README was written i
 | 2 | Ctrl-click / Cmd-click navigation among HTML, `.wod`, and Java, plus reverse usages | `fd21ef8` |
 | 3 | Configurable split layout of real editor groups for a component | `fa1a855` |
 
-Phase 4 has started: key path completion is done. Still to do are completion for element types and binding keys, diagnostics, Maven-first launch and debug, the visual EOModel editor, and the remaining WOLips parity work.
+Phase 4 has started: completion of key paths, element types, and binding keys is done. Still to do are diagnostics, Maven-first launch and debug, the visual EOModel editor, and the remaining WOLips parity work.
 
 ### What already works
 
@@ -73,7 +73,20 @@ Key path completion offers the members of the component's Java class and its wor
 - Members of the component class come first, then each superclass. Each item shows its type and the class that declares it.
 - Nothing is offered on declaration names, types, strings, plain HTML attributes, parent bindings (`^name`), or after a segment that does not resolve.
 
-Known completion limits: Java changes reach completion when the file is saved, because the index is rebuilt on save; keys inherited from `WOComponent` or Wonder classes (`session`, `application`) appear only when their sources are in the workspace; `@` operators such as `@count` are not offered.
+Element type completion:
+
+- In `.wod`, after `Name :`, it offers the WebObjects 5.4 dynamic elements, workspace components, and elements that have a workspace `.api` file. Workspace components come first.
+- In HTML, after `<wo:`, it offers the same names plus the Wonder shortcuts such as `str`, `if`, and `loop`, each showing the element it stands for.
+
+Binding key completion:
+
+- In `.wod`, at the start of a binding inside a declaration, it offers the binding keys of the declaration's element and inserts `key = ;`.
+- In HTML, at an attribute name inside a `<wo:...>` tag, it inserts `key=""`.
+- Keys already bound in the declaration or tag are left out. Required keys come first and say so; `.api` `defaults` hints (such as `Boolean`) are shown.
+- Binding keys come from, in order: a workspace `.api` file named after the element (the nearest one when several exist), the built-in WebObjects 5.4 definitions in `src/navigation/elements.ts`, and the fields and one-argument setters of a workspace component class.
+- `.api` files name their element by file name. Their `class` attribute is ignored when a file name exists, because Wonder `.api` files often carry stale values such as `Main.java`.
+
+Known completion limits: Java changes reach completion when the file is saved, because the index is rebuilt on save; keys inherited from `WOComponent` or Wonder classes (`session`, `application`) appear only when their sources are in the workspace; `@` operators such as `@count` are not offered; `.api` files inside framework jars are not read, so Wonder elements get binding keys only when their sources (or `.api` files) are in the workspace.
 
 Known navigation limits: nested key paths stop when the intermediate type is not a workspace class; parent bindings (`^name`) and quoted literals do not navigate to Java; framework element classes navigate only when their `.java` source is in the workspace.
 
@@ -127,7 +140,9 @@ Navigation modules:
 - `usages.ts` — reverse HTML and `.wod` usages
 - `register.ts` — definition provider, commands, CodeLens
 - `syncScroll.ts` — scrolls the visible companion editor to the definition under the cursor
-- `completion.ts` — key path completion in `.wod` binding values and HTML bindings
+- `completion.ts` — completion of key paths, element types, and binding keys
+- `elements.ts` — built-in WebObjects element definitions, `.api` parsing, and binding validations
+- `elementLookup.ts` — finds the definition of an element type and lists element names
 
 Layout modules:
 
@@ -167,7 +182,7 @@ Scripts:
 - `npm test` — compile, then run the VS Code extension tests (`pretest` compiles first)
 - `npm run package` — write `wolips-vscode-0.0.1.vsix`
 
-`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 38 tests pass.
+`npm test` runs the extension tests, including activation of `marc-b.wolips-vscode`, in the Cursor app at `/Applications/Cursor.app` (see `.vscode-test.mjs`). Set `WOLIPS_TEST_EDITOR` to another editor binary to use it instead. When neither exists, the launcher downloads a VS Code test instance. 47 tests pass.
 
 Downloaded VS Code 1.150 and later name their binary `Code` instead of `Electron`, and `@vscode/test-cli` 0.0.10 cannot start them. That is why the tests use Cursor.
 
@@ -220,7 +235,7 @@ MIT. See [LICENSE](LICENSE).
 
 Do these in order.
 
-1. **Phase 4 — completion and diagnostics.** Key path completion is done. Add completion for element types and binding keys. Add diagnostics for a `<webobject>` without a declaration, a declaration without a `<webobject>`, a missing required binding, and a key path that does not resolve. Include Wonder inline binding styles. Locate the system element definitions before implementing binding completion; `WebObjectDefinitions.xml` is the IntelliJWOPlugin reference. Moving this analysis into the language server means moving the component index and parsers with it.
+1. **Phase 4 — completion and diagnostics.** Completion of key paths, element types, and binding keys is done. Add diagnostics for a `<webobject>` without a declaration, a declaration without a `<webobject>`, a missing required binding, and a key path that does not resolve. Include Wonder inline binding styles. System element definitions are written in `src/navigation/elements.ts`; workspace `.api` files override them. Moving this analysis into the language server means moving the component index and parsers with it.
 2. **Phase 5 — launch and debug.** Add a `webobjects` launch type that prepares the process and delegates the session to Debugger for Java. Detect Maven layout first (`target/*.woa`, classpath, working directory, `-WOPort`, and configurable JVM options such as `--add-exports`). Breakpoints stay on the Java sources. Attach to an existing JDWP port after launch works.
 3. **Phase 6 — EOModel.** Read `.eomodeld` directories, including old-style and XML property lists. Provide a visual editor for entities, attributes, and relationships, and save without dropping unknown keys or changing the original format. A model diagram can follow the first editor.
 

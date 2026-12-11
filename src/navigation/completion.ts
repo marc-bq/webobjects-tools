@@ -1,4 +1,5 @@
 import { classChain, componentForFile, findClass, javaForComponent, WorkspaceIndex } from "./componentIndex";
+import { elementDefinitionFor, elementTypeNames } from "./elementLookup";
 import { JavaMember } from "./javaParser";
 import { findMember, kvcNames, ownerOf } from "./kvc";
 import { OffsetRange } from "./text";
@@ -133,4 +134,137 @@ function htmlContext(text: string, offset: number): KeyPathContext | undefined {
     return undefined;
   }
   return { path: match[1] ?? "" };
+}
+
+export interface ElementTypeCompletion {
+  name: string;
+  aliasOf?: string;
+  origin: "builtin" | "workspace" | "alias";
+}
+
+export interface ElementTypeCompletionResult {
+  range: OffsetRange;
+  items: ElementTypeCompletion[];
+}
+
+/** Element types after "Name :" in a .wod file or after "<wo:" in HTML. */
+export function completeElementType(
+  index: WorkspaceIndex,
+  file: string,
+  text: string,
+  offset: number,
+): ElementTypeCompletionResult | undefined {
+  const lower = file.toLowerCase();
+  let partial: string | undefined;
+  let html = false;
+  if (lower.endsWith(".wod")) {
+    if (insideBraces(text, offset)) {
+      return undefined;
+    }
+    const lineStart = text.lastIndexOf("\n", offset - 1) + 1;
+    const match = /^\s*(?:[A-Za-z_][\w.-]*|"[^"]*"|'[^']*')\s*:\s*([A-Za-z_][\w.]*)?$/.exec(text.slice(lineStart, offset));
+    partial = match ? match[1] ?? "" : undefined;
+  } else if (lower.endsWith(".html") || lower.endsWith(".htm")) {
+    const open = text.lastIndexOf("<", offset - 1);
+    const match = open >= 0 ? /^<wo:([A-Za-z_][\w.]*)?$/i.exec(text.slice(open, offset)) : null;
+    partial = match ? match[1] ?? "" : undefined;
+    html = true;
+  }
+  if (partial === undefined) {
+    return undefined;
+  }
+  return {
+    range: { start: offset - partial.length, end: offset },
+    items: elementTypeNames(index, html),
+  };
+}
+
+export interface BindingKeyCompletion {
+  name: string;
+  required: boolean;
+  defaults?: string;
+}
+
+export interface BindingKeyCompletionResult {
+  range: OffsetRange;
+  element: string;
+  /** "wod" inserts "key = value;", "html" inserts key="value". */
+  style: "wod" | "html";
+  items: BindingKeyCompletion[];
+}
+
+/** Binding keys of the element at the cursor that are not bound yet. */
+export function completeBindingKey(
+  index: WorkspaceIndex,
+  file: string,
+  text: string,
+  offset: number,
+): BindingKeyCompletionResult | undefined {
+  const lower = file.toLowerCase();
+  let element: string | undefined;
+  let partial = "";
+  let used = new Set<string>();
+  let style: "wod" | "html";
+  if (lower.endsWith(".wod")) {
+    style = "wod";
+    const brace = text.lastIndexOf("{", offset - 1);
+    if (!insideBraces(text, offset)) {
+      return undefined;
+    }
+    const from = Math.max(brace, text.lastIndexOf(";", offset - 1), text.lastIndexOf("\n", offset - 1)) + 1;
+    const match = /^\s*([A-Za-z_]\w*)?$/.exec(text.slice(from, offset));
+    const header = /:\s*([A-Za-z_][\w.]*)\s*$/.exec(text.slice(0, brace));
+    if (!match || !header) {
+      return undefined;
+    }
+    element = header[1];
+    partial = match[1] ?? "";
+    const close = text.indexOf("}", offset);
+    const body = text.slice(brace + 1, close < 0 ? text.length : close);
+    used = boundKeys(body, /([A-Za-z_]\w*)\s*=/g, offset - brace - 1);
+  } else if (lower.endsWith(".html") || lower.endsWith(".htm")) {
+    style = "html";
+    const open = text.lastIndexOf("<", offset - 1);
+    if (open < 0 || text.lastIndexOf(">", offset - 1) > open) {
+      return undefined;
+    }
+    const before = text.slice(open, offset);
+    const match = /^<wo:([A-Za-z_][\w.]*)\s(?:[^>]*\s)?([A-Za-z_]\w*)?$/i.exec(before);
+    if (!match || (before.split('"').length - 1) % 2 !== 0 || (before.split("'").length - 1) % 2 !== 0) {
+      return undefined;
+    }
+    element = match[1];
+    partial = match[2] ?? "";
+    const close = text.indexOf(">", offset);
+    const tag = text.slice(open, close < 0 ? text.length : close);
+    used = boundKeys(tag, /\s([A-Za-z_][\w:.-]*)\s*=/g, offset - open);
+  } else {
+    return undefined;
+  }
+  const definition = elementDefinitionFor(index, element, file);
+  if (!definition) {
+    return undefined;
+  }
+  const items = definition.bindings
+    .filter((binding) => !used.has(binding.name))
+    .map((binding) => ({ name: binding.name, required: binding.required, defaults: binding.defaults }));
+  return { range: { start: offset - partial.length, end: offset }, element: definition.name, style, items };
+}
+
+/** Keys bound in `body`, leaving out the one being typed at `cursor`. */
+function boundKeys(body: string, pattern: RegExp, cursor: number): Set<string> {
+  const keys = new Set<string>();
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(body))) {
+    const start = match.index + match[0].indexOf(match[1]);
+    if (cursor >= start && cursor <= start + match[1].length) {
+      continue;
+    }
+    keys.add(match[1]);
+  }
+  return keys;
+}
+
+function insideBraces(text: string, offset: number): boolean {
+  return text.lastIndexOf("{", offset - 1) > text.lastIndexOf("}", offset - 1);
 }

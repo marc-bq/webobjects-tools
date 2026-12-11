@@ -5,6 +5,8 @@ export interface JavaMember {
   kind: "method" | "field";
   nameRange: OffsetRange;
   typeName: string;
+  /** The declared type as written, such as List<Item>. */
+  rawType: string;
   paramCount: number;
   isStatic: boolean;
 }
@@ -154,7 +156,8 @@ function memberFromHeader(header: string, base: number, className: string): Java
       return undefined;
     }
     const tokens = before.split(" ");
-    const typeName = simplifyType(tokens[tokens.length - 1] ?? "");
+    const rawType = tokens[tokens.length - 1] ?? "";
+    const typeName = simplifyType(rawType);
     const nameIndex = header.lastIndexOf(name);
     const params = method[3].trim();
     return {
@@ -162,6 +165,7 @@ function memberFromHeader(header: string, base: number, className: string): Java
       kind: "method",
       nameRange: { start: base + nameIndex, end: base + nameIndex + name.length },
       typeName,
+      rawType,
       paramCount: params.length === 0 ? 0 : params.split(",").length,
       isStatic: /\bstatic\b/.test(before),
     };
@@ -186,6 +190,7 @@ function memberFromHeader(header: string, base: number, className: string): Java
     kind: "field",
     nameRange: { start: base + nameIndex, end: base + nameIndex + name.length },
     typeName: simplifyType(typeToken),
+    rawType: typeToken,
     paramCount: 0,
     isStatic: /\bstatic\b/.test(before),
   };

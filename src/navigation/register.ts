@@ -5,7 +5,7 @@ import { positionAt, OffsetRange } from "./text";
 import { resolveDefinition, TargetLocation } from "./resolve";
 import { findBindingUsages, usageCounts } from "./usages";
 import { registerSyncScroll } from "./syncScroll";
-import { completeKeyPath } from "./completion";
+import { completeBindingKey, completeElementType, completeKeyPath } from "./completion";
 
 let index: WorkspaceIndex | undefined;
 let building: Promise<WorkspaceIndex> | undefined;
@@ -19,7 +19,7 @@ export function registerNavigation(context: vscode.ExtensionContext): void {
   };
   void ensureIndex();
 
-  const watcher = vscode.workspace.createFileSystemWatcher("**/*.{java,wod,html,htm}");
+  const watcher = vscode.workspace.createFileSystemWatcher("**/*.{java,wod,html,htm,api}");
   context.subscriptions.push(watcher, lensEmitter);
   watcher.onDidCreate(refresh);
   watcher.onDidChange(refresh);
@@ -45,11 +45,13 @@ export function registerNavigation(context: vscode.ExtensionContext): void {
       selector,
       {
         provideCompletionItems(document, position) {
-          return provideKeyPathCompletions(document, position);
+          return provideCompletions(document, position);
         },
       },
       ".",
       "$",
+      ":",
+      " ",
     ),
   );
 
@@ -142,28 +144,60 @@ async function provideDefinition(
   }
 }
 
-async function provideKeyPathCompletions(
+async function provideCompletions(
   document: vscode.TextDocument,
   position: vscode.Position,
 ): Promise<vscode.CompletionItem[] | undefined> {
   try {
     const current = await ensureIndex();
-    const result = completeKeyPath(current, document.uri.fsPath, document.getText(), document.offsetAt(position));
-    if (!result) {
-      return undefined;
+    const file = document.uri.fsPath;
+    const text = document.getText();
+    const offset = document.offsetAt(position);
+    const rangeFrom = (start: number) => new vscode.Range(document.positionAt(start), position);
+
+    const keyPath = completeKeyPath(current, file, text, offset);
+    if (keyPath) {
+      const range = rangeFrom(keyPath.range.start);
+      return keyPath.items.map((item) => {
+        const completion = new vscode.CompletionItem(
+          item.key,
+          item.kind === "method" ? vscode.CompletionItemKind.Method : vscode.CompletionItemKind.Field,
+        );
+        completion.detail = `${item.typeName} — ${item.owner}`;
+        completion.range = range;
+        // Members of the component class first, then each superclass in turn.
+        completion.sortText = `${item.depth.toString().padStart(2, "0")}${item.key}`;
+        return completion;
+      });
     }
-    const range = new vscode.Range(document.positionAt(result.range.start), position);
-    return result.items.map((item) => {
-      const completion = new vscode.CompletionItem(
-        item.key,
-        item.kind === "method" ? vscode.CompletionItemKind.Method : vscode.CompletionItemKind.Field,
-      );
-      completion.detail = `${item.typeName} — ${item.owner}`;
-      completion.range = range;
-      // Members of the component class first, then each superclass in turn.
-      completion.sortText = `${item.depth.toString().padStart(2, "0")}${item.key}`;
-      return completion;
-    });
+
+    const type = completeElementType(current, file, text, offset);
+    if (type) {
+      const range = rangeFrom(type.range.start);
+      return type.items.map((item) => {
+        const completion = new vscode.CompletionItem(item.name, vscode.CompletionItemKind.Class);
+        completion.detail = item.aliasOf ? `Wonder shortcut for ${item.aliasOf}` : item.origin === "builtin" ? "WebObjects element" : "Workspace component";
+        completion.range = range;
+        completion.sortText = `${item.origin === "workspace" ? 0 : item.origin === "builtin" ? 1 : 2}${item.name}`;
+        return completion;
+      });
+    }
+
+    const binding = completeBindingKey(current, file, text, offset);
+    if (binding) {
+      const range = rangeFrom(binding.range.start);
+      return binding.items.map((item) => {
+        const completion = new vscode.CompletionItem(item.name, vscode.CompletionItemKind.Property);
+        completion.detail = `${item.required ? "required " : ""}binding of ${binding.element}${item.defaults ? ` (${item.defaults})` : ""}`;
+        completion.range = range;
+        completion.insertText = new vscode.SnippetString(
+          binding.style === "wod" ? `${item.name} = $1;` : `${item.name}="$1"`,
+        );
+        completion.sortText = `${item.required ? 0 : 1}${item.name}`;
+        return completion;
+      });
+    }
+    return undefined;
   } catch {
     return undefined;
   }

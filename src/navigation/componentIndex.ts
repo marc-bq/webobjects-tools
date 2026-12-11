@@ -1,5 +1,6 @@
 import * as fs from "fs";
 import * as path from "path";
+import { ElementDefinition, readApi } from "./elements";
 import { JavaClassModel, parseJava } from "./javaParser";
 
 const SKIP = new Set(["target", "build", "out", "node_modules", ".git", ".vscode-test", "dist", ".gradle"]);
@@ -19,21 +20,25 @@ export interface JavaRecord {
 export interface WorkspaceIndex {
   components: ComponentRecord[];
   javaFiles: JavaRecord[];
+  /** .api files of the workspace, read on first use. */
+  apiFiles: string[];
+  apiCache?: Map<string, ElementDefinition | null>;
 }
 
 export function buildIndex(roots: string[]): WorkspaceIndex {
   const components: ComponentRecord[] = [];
   const javaFiles: JavaRecord[] = [];
+  const apiFiles: string[] = [];
   for (const root of roots) {
-    walk(root, components, javaFiles);
+    walk(root, components, javaFiles, apiFiles);
   }
   for (const component of components) {
     component.html.sort();
   }
-  return { components, javaFiles };
+  return { components, javaFiles, apiFiles };
 }
 
-function walk(dir: string, components: ComponentRecord[], javaFiles: JavaRecord[]): void {
+function walk(dir: string, components: ComponentRecord[], javaFiles: JavaRecord[], apiFiles: string[]): void {
   let entries: fs.Dirent[];
   try {
     entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -50,7 +55,11 @@ function walk(dir: string, components: ComponentRecord[], javaFiles: JavaRecord[
       if (SKIP.has(entry.name) || entry.name.startsWith(".")) {
         continue;
       }
-      walk(full, components, javaFiles);
+      walk(full, components, javaFiles, apiFiles);
+      continue;
+    }
+    if (entry.isFile() && entry.name.endsWith(".api")) {
+      apiFiles.push(full);
       continue;
     }
     if (entry.isFile() && entry.name.endsWith(".java")) {
@@ -200,4 +209,34 @@ export function javaForComponent(
   component: ComponentRecord,
 ): { file: string; model: JavaClassModel } | undefined {
   return findClass(index, component.name, component.dir);
+}
+
+/** Names of every element a template can use: workspace components, .api definitions, and Java classes named in .api files. */
+export function workspaceElementNames(index: WorkspaceIndex): string[] {
+  const names = new Set<string>();
+  for (const component of index.components) {
+    names.add(component.name);
+  }
+  for (const file of index.apiFiles) {
+    names.add(path.basename(file).replace(/\.api$/i, ""));
+  }
+  return [...names].sort();
+}
+
+/** The .api definition of an element in the workspace, nearest to `near` when several exist. */
+export function apiDefinition(index: WorkspaceIndex, name: string, near: string): ElementDefinition | undefined {
+  const cache = (index.apiCache ??= new Map());
+  const candidates = index.apiFiles
+    .filter((file) => path.basename(file).replace(/\.api$/i, "") === name)
+    .sort((a, b) => affinity(near, b) - affinity(near, a));
+  for (const file of candidates) {
+    if (!cache.has(file)) {
+      cache.set(file, readApi(file) ?? null);
+    }
+    const definition = cache.get(file);
+    if (definition) {
+      return definition;
+    }
+  }
+  return undefined;
 }
