@@ -19,7 +19,7 @@ L'MVP cobreix les fases 0 a 3:
 
 1. **Bastida** (aquesta fase): extensió TypeScript que s'activa amb el llenguatge `wod`, language server stub i proves.
 2. **Ressaltat** de `.wod` i de les etiquetes WebObjects dins de l'HTML. Els fitxers de mostra són a `examples/`. Obriu-los a l'Extension Development Host i canvieu entre un tema clar i un de fosc per comprovar els colors. `.woo` i `.api` tenen un ressaltat lleuger.
-3. **Navegació** amb Ctrl-click (Cmd-click a macOS) entre HTML, `.wod` i Java.
+3. **Navegació** amb Ctrl-click (Cmd-click a macOS) entre HTML, `.wod` i Java. Des d'un membre Java, **WebObjects: Show HTML and WOD Usages** mostra els usos, i el CodeLens en compta els usos. **WebObjects: Go to Component Template** obre l'HTML del component.
 4. **Disposició partida** configurable. Per defecte, HTML a dalt i `.wod` a baix a l'esquerra, i Java a la dreta.
 
 Fora de l'MVP, i previst després: anàlisi de bindings, llançament i depuració (Maven primer) i l'editor visual d'EOModel.

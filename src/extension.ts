@@ -1,5 +1,6 @@
 import * as path from "path";
 import * as vscode from "vscode";
+import { registerNavigation } from "./navigation/register";
 import {
   LanguageClient,
   LanguageClientOptions,
@@ -10,6 +11,7 @@ import {
 let client: LanguageClient | undefined;
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
+  registerNavigation(context);
   const serverModule = context.asAbsolutePath(
     path.join("server", "out", "server.js"),
   );
